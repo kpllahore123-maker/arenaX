@@ -3,7 +3,7 @@
 <head>
 <base href="/"/>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <meta name="description" content="ArenaX – The ultimate esports tournament hub. Register, compete in elite matches, earn AX coins, chat live, and dominate the gaming leaderboard!"/>
 <meta name="keywords" content="esports, gaming, tournament, match, arena, coins, live chat, leaderboard, play, win, gamer, ArenaX"/>
 <meta property="og:title" content="ArenaX — Play & Dominate"/>
@@ -431,6 +431,100 @@ html, body {
 @keyframes shimmerSweep {
   0% { background-position: 200% center; }
   100% { background-position: -200% center; }
+}
+
+/* ========================================================
+   ARENAX FLOATING BOTTOM NAVIGATION BAR
+   ======================================================== */
+#axFloatingNav {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  border-color: #373047;
+}
+#axFloatingNav .ni:not(.ax-nav-compete) {
+  color: #898397;
+  transition: color 0.2s ease, transform 0.16s ease;
+}
+#axFloatingNav .ni:not(.ax-nav-compete):hover {
+  color: #FFFFFF;
+}
+#axFloatingNav .ni:not(.ax-nav-compete):active {
+  transform: scale(0.94);
+}
+#axFloatingNav .ni:not(.ax-nav-compete) .ax-nav-label {
+  color: #898397;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+#axFloatingNav .ni:not(.ax-nav-compete).ax-nav-active {
+  color: #A855F7 !important;
+}
+#axFloatingNav .ni:not(.ax-nav-compete).ax-nav-active .ax-nav-icon {
+  color: #A855F7;
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.72));
+}
+#axFloatingNav .ni:not(.ax-nav-compete).ax-nav-active .ax-nav-label {
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+#axFloatingNav .ni .ax-nav-pill {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 30px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #A855F7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.9);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.4);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#axFloatingNav .ni.ax-nav-active .ax-nav-pill {
+  opacity: 1 !important;
+  transform: translateX(-50%) scaleX(1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-explore-card,
+  .ax-home-tile,
+  .ax-featured-cta,
+  #axFloatingNav .ni,
+  #axFloatingNav .ni .ax-nav-label,
+  #axFloatingNav .ni .ax-nav-pill,
+  #centerEventBtnCircle,
+  .ax-team-card,
+  .ax-teams-active-card {
+    transition: none !important;
+  }
+}
+
+/* ========================================================
+   ARENAX TEAMS REDESIGN SURFACES
+   ======================================================== */
+.ax-teams-active-card {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(139, 53, 255, 0.2) 0%, rgba(23, 17, 40, 0.96) 52%, rgba(14, 11, 24, 0.99) 100%);
+  border: 1.5px solid rgba(139, 53, 255, 0.62);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(139, 53, 255, 0.16);
+}
+.ax-teams-active-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(180, 92, 255, 0.09) 0%, transparent 40%, rgba(139, 53, 255, 0.08) 100%);
+  pointer-events: none;
+}
+.ax-team-card {
+  position: relative;
+  background:
+    linear-gradient(145deg, rgba(25, 18, 44, 0.96) 0%, rgba(17, 13, 31, 0.98) 100%);
+  border: 1px solid rgba(55, 48, 71, 0.95);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.ax-team-card:hover {
+  border-color: rgba(139, 53, 255, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
 }
 
 /* ========================================================
@@ -1446,18 +1540,21 @@ html, body {
   })();
 </script>
 
-<!-- ==================== SIGN IN / SIGN UP SCREEN (ARENAX CORAL DESIGN) ==================== -->
-<div id="sLogin" class="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[var(--bg)] text-[var(--text)] hidden select-none">
+<!-- ==================== SIGN IN / SIGN UP SCREEN (ARENAX ELECTRIC PURPLE DESIGN) ==================== -->
+<div id="sLogin" class="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#090812] text-[#FFFFFF] hidden select-none">
   <style>
-    :root {
-      --ax-coral-1: #F4A090;
-      --ax-coral-2: #EE8272;
-      --ax-coral-3: #E86C5C;
-      --ax-coral-deep: #D85F4F;
-      --ax-ink: var(--text);
-      --ax-ink-soft: var(--text-dim);
-      --ax-paper: var(--bg);
-      --ax-line: var(--border);
+    #sLogin {
+      --ax-purple-1: #A855F7;
+      --ax-purple-2: #7C3AED;
+      --ax-purple-3: #7C3AED;
+      --ax-purple-deep: #6D28D9;
+      --ax-header-bg: #171026;
+      --ax-card-bg: #171326;
+      --ax-gold: #F5B82E;
+      --ax-ink: #FFFFFF;
+      --ax-ink-soft: #A99FB9;
+      --ax-paper: #090812;
+      --ax-line: #373047;
     }
     .ax-auth-phone {
       width: 100%;
@@ -1492,9 +1589,9 @@ html, body {
     }
     .ax-auth-top {
       position: relative;
-      background: linear-gradient(160deg, var(--ax-coral-1), var(--ax-coral-3));
+      background: linear-gradient(160deg, #171026 0%, #090812 100%);
       padding: 48px 32px 85px;
-      color: #fff;
+      color: #FFFFFF;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -1503,9 +1600,9 @@ html, body {
       position: absolute;
       inset: 0;
       background-image:
-        repeating-radial-gradient(circle at 20% 30%, rgba(255,255,255,0.10) 0 2px, transparent 2px 60px),
-        repeating-radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08) 0 2px, transparent 2px 50px);
-      opacity: 0.6;
+        repeating-radial-gradient(circle at 20% 30%, rgba(168, 85, 247, 0.13) 0 2px, transparent 2px 60px),
+        repeating-radial-gradient(circle at 80% 70%, rgba(124, 58, 237, 0.11) 0 2px, transparent 2px 50px);
+      opacity: 0.50;
     }
     .ax-auth-wave {
       position: absolute;
@@ -1517,9 +1614,10 @@ html, body {
       display: block;
       z-index: 1;
       pointer-events: none;
+      filter: drop-shadow(0 -1px 0 rgba(168, 85, 247, 0.22));
     }
     .ax-auth-wave path {
-      fill: var(--ax-paper, var(--bg, #090b11)) !important;
+      fill: var(--ax-paper, #090812) !important;
       transition: fill 0.2s ease;
     }
     .ax-auth-brand {
@@ -1537,8 +1635,8 @@ html, body {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(255,255,255,0.25);
+      background: #A855F7;
+      box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.25);
     }
     #axWelcome .ax-auth-top {
       padding-bottom: 120px;
@@ -1555,21 +1653,22 @@ html, body {
     #axWelcome .ax-ring {
       position: absolute;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.35);
+      border: 2px solid rgba(168, 85, 247, 0.35);
     }
     #axWelcome .ax-ring.r1 { width: 140px; height: 140px; }
-    #axWelcome .ax-ring.r2 { width: 102px; height: 102px; border-color: rgba(255,255,255,0.55); }
+    #axWelcome .ax-ring.r2 { width: 102px; height: 102px; border-color: rgba(168, 85, 247, 0.55); }
     #axWelcome .ax-glyph {
       position: relative;
       width: 64px;
       height: 64px;
-      background: #fff;
+      background: var(--ax-card-bg);
+      border: 1px solid var(--ax-line);
       border-radius: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 28px;
-      box-shadow: 0 14px 24px rgba(180,60,40,0.35);
+      box-shadow: 0 14px 24px rgba(124, 58, 237, 0.35);
     }
     .ax-auth-body-wrap {
       flex: 1;
@@ -1614,7 +1713,7 @@ html, body {
       transition: all 0.2s ease;
     }
     .ax-auth-dots span.on {
-      background: var(--ax-coral-3);
+      background: var(--ax-purple-3);
       width: 20px;
       border-radius: 4px;
     }
@@ -1622,20 +1721,21 @@ html, body {
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: var(--ax-coral-3);
+      background: var(--ax-purple-3);
       border: none;
-      color: #fff;
+      color: #FFFFFF;
       font-size: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 12px 20px rgba(216,95,79,0.45);
-      transition: transform 0.15s ease, background 0.15s ease;
+      box-shadow: 0 12px 20px rgba(124, 58, 237, 0.45);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .ax-auth-fab:hover {
       transform: translateX(3px);
-      background: var(--ax-coral-deep);
+      background: var(--ax-purple-deep);
+      box-shadow: 0 14px 26px rgba(168, 85, 247, 0.5);
     }
     .ax-form-top {
       padding: 38px 28px 52px;
@@ -1647,12 +1747,13 @@ html, body {
       font-weight: 800;
       margin-top: 20px;
       letter-spacing: -0.3px;
+      color: #FFFFFF;
     }
     .ax-form-sub {
       position: relative;
       z-index: 2;
       font-size: 13px;
-      color: rgba(255,255,255,0.88);
+      color: var(--ax-ink-soft);
       margin-top: 5px;
       max-width: 260px;
       line-height: 1.45;
@@ -1685,14 +1786,23 @@ html, body {
       transition: border-color 0.2s ease;
     }
     .ax-field .ax-input-wrap:focus-within {
-      border-color: var(--ax-coral-3);
+      border-color: var(--ax-purple-1);
     }
     .ax-field .ax-icon {
       font-size: 15px;
-      color: var(--ax-coral-3);
+      color: var(--ax-purple-1);
+      opacity: 0.85;
       width: 18px;
-      text-align: center;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    .ax-field .ax-input-wrap:focus-within .ax-icon {
+      opacity: 1;
+      color: var(--ax-purple-1);
     }
     .ax-field input {
       flex: 1;
@@ -1704,7 +1814,7 @@ html, body {
       font-family: inherit;
     }
     .ax-field input::placeholder {
-      color: #C9B9B4;
+      color: #6B6280;
     }
     .ax-toggle-eye {
       font-size: 12px;
@@ -1715,7 +1825,7 @@ html, body {
       padding: 2px 4px;
     }
     .ax-toggle-eye:hover {
-      color: var(--ax-coral-3);
+      color: var(--ax-purple-1);
     }
     .ax-row-fine {
       display: flex;
@@ -1733,11 +1843,11 @@ html, body {
       user-select: none;
     }
     .ax-check input {
-      accent-color: var(--ax-coral-3);
+      accent-color: var(--ax-purple-2);
       cursor: pointer;
     }
     .ax-row-fine a {
-      color: var(--ax-coral-3);
+      color: var(--ax-purple-1);
       text-decoration: none;
       font-weight: 700;
     }
@@ -1747,16 +1857,16 @@ html, body {
     .ax-btn-primary {
       width: 100%;
       padding: 15px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.4);
       border-radius: 14px;
-      background: linear-gradient(125deg, #FF7B6B 0%, #E86C5C 45%, #C94A38 100%);
-      color: #ffffff !important;
+      background: #7C3AED;
+      color: #FFFFFF !important;
       font-size: 15.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(232, 108, 92, 0.45);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.33), 0 0 12px rgba(168, 85, 247, 0.17);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease, background 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1764,13 +1874,14 @@ html, body {
     }
     .ax-btn-primary span,
     .ax-btn-primary i {
-      color: #ffffff !important;
+      color: #FFFFFF !important;
       text-shadow: 0 1px 2px rgba(0,0,0,0.3);
     }
     .ax-btn-primary:hover {
       transform: translateY(-1.5px);
-      filter: brightness(1.06);
-      box-shadow: 0 14px 28px rgba(232, 108, 92, 0.6);
+      background: #7C3AED;
+      filter: brightness(1.07);
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.46), 0 0 18px rgba(168, 85, 247, 0.35);
     }
     .ax-btn-primary:active {
       transform: translateY(0);
@@ -1784,7 +1895,7 @@ html, body {
       padding-top: 18px;
     }
     .ax-switch-line a {
-      color: var(--ax-coral-3);
+      color: var(--ax-purple-1);
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -1822,7 +1933,7 @@ html, body {
       padding: 12px 14px;
       border-radius: 12px;
       border: 1.5px solid var(--ax-line);
-      background: var(--panel, #121624);
+      background: var(--ax-card-bg);
       font-size: 13.5px;
       font-weight: 700;
       color: var(--ax-ink);
@@ -1832,13 +1943,13 @@ html, body {
       justify-content: center;
       gap: 9px;
       transition: all 0.18s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
     .ax-social-btn:hover {
-      border-color: var(--ax-coral-2);
-      background: var(--panel-2, #181d2f);
+      border-color: var(--ax-purple-1);
+      background: #1F1A33;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
     }
     .ax-social-btn:active {
       transform: scale(0.98);
@@ -1863,9 +1974,9 @@ html, body {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.25);
+      background: rgba(168, 85, 247, 0.18);
       border: none;
-      color: #fff;
+      color: #FFFFFF;
       font-size: 14px;
       cursor: pointer;
       display: flex;
@@ -1875,13 +1986,13 @@ html, body {
       transition: background 0.15s ease;
     }
     .ax-back-btn:hover {
-      background: rgba(255,255,255,0.4);
+      background: rgba(168, 85, 247, 0.32);
     }
     .ax-guest-btn {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      border: 1.5px dashed var(--ax-line);
+      border: 1.5px solid #373047;
       background: transparent;
       font-size: 12.5px;
       font-weight: 700;
@@ -1892,20 +2003,21 @@ html, body {
       justify-content: center;
       gap: 7px;
       margin-top: 10px;
-      transition: all 0.15s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .ax-guest-btn:hover {
-      border-color: var(--ax-coral-2);
-      color: var(--ax-coral-1);
-      background: var(--panel-2, #181d2f);
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #FFFFFF;
+      background: rgba(124, 58, 237, 0.10);
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.18);
     }
     .ax-err-box {
       margin-bottom: 12px;
       padding: 10px 14px;
       border-radius: 12px;
-      background: rgba(232, 108, 92, 0.14);
-      border: 1px solid rgba(232, 108, 92, 0.35);
-      color: #FFAAA0;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #E9D5FF;
       font-size: 12px;
       font-weight: 600;
       text-align: center;
@@ -1916,7 +2028,7 @@ html, body {
       align-items: flex-start;
       gap: 8px;
       padding: 10px 12px;
-      background: var(--panel, #121624);
+      background: var(--ax-card-bg);
       border: 1px solid var(--ax-line);
       border-radius: 12px;
       margin-bottom: 16px;
@@ -1950,7 +2062,7 @@ html, body {
           <div class="ax-glyph">🎮</div>
         </div>
         <svg class="ax-auth-wave" viewBox="0 0 390 60" preserveAspectRatio="none">
-          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090b11)"/>
+          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090812)"/>
         </svg>
       </div>
       <div class="ax-auth-body-wrap">
@@ -1974,21 +2086,21 @@ html, body {
         <div class="ax-form-title">Sign in</div>
         <div class="ax-form-sub">Enter your credentials to access your tournament account.</div>
         <svg class="ax-auth-wave" viewBox="0 0 390 60" preserveAspectRatio="none">
-          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090b11)"/>
+          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090812)"/>
         </svg>
       </div>
 
       <div class="ax-form-body">
         <!-- Error & Notice Banner -->
         <div id="axSigninErr" class="ax-err-box hidden"></div>
-        <button id="axBtnResendVerify" type="button" class="hidden text-xs text-[#E86C5C] font-bold hover:underline w-full text-center py-2 cursor-pointer bg-[var(--panel,#121624)] border border-[var(--ax-line)] hover:border-[#E86C5C] rounded-xl mb-3 transition">
+        <button id="axBtnResendVerify" type="button" class="hidden text-xs text-[#A855F7] font-bold hover:underline w-full text-center py-2 cursor-pointer bg-[#171326] border border-[#373047] hover:border-[#A855F7] rounded-xl mb-3 transition">
           ✉️ Resend Verification Email
         </button>
 
         <div class="ax-field">
           <label>Email Address</label>
           <div class="ax-input-wrap">
-            <span class="ax-icon">✉</span>
+            <span class="ax-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
             <input type="email" id="axInputSigninEmail" placeholder="you@arenax.cyou" autocomplete="email">
           </div>
         </div>
@@ -1996,7 +2108,7 @@ html, body {
         <div class="ax-field">
           <label>Password</label>
           <div class="ax-input-wrap">
-            <span class="ax-icon">🔒</span>
+            <span class="ax-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
             <input type="password" id="axInputSigninPass" placeholder="••••••••" autocomplete="current-password">
             <span class="ax-toggle-eye" onclick="window.toggleAxPasswordVisibility('axInputSigninPass', this)">Show</span>
           </div>
@@ -2011,9 +2123,9 @@ html, body {
 
         <!-- Terms Agreement Checkbox -->
         <div class="ax-terms-box">
-          <input id="axSigninTerms" type="checkbox" checked class="mt-0.5 w-3.5 h-3.5 accent-[#E86C5C] rounded cursor-pointer" />
+          <input id="axSigninTerms" type="checkbox" checked class="mt-0.5 w-3.5 h-3.5 accent-[#7C3AED] rounded cursor-pointer" />
           <label for="axSigninTerms">
-            I agree to the <span class="text-[#E86C5C] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mTerms')?.classList.remove('hidden')">Terms</span> & <span class="text-[#E86C5C] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mPrivacy')?.classList.remove('hidden')">Privacy Policy</span>.
+            I agree to the <span class="text-[#A855F7] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mTerms')?.classList.remove('hidden')">Terms</span> & <span class="text-[#A855F7] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mPrivacy')?.classList.remove('hidden')">Privacy Policy</span>.
           </label>
         </div>
 
@@ -2060,7 +2172,7 @@ html, body {
         <div class="ax-form-title">Create account</div>
         <div class="ax-form-sub">Sign up to claim your player tag and join tournaments.</div>
         <svg class="ax-auth-wave" viewBox="0 0 390 60" preserveAspectRatio="none">
-          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090b11)"/>
+          <path d="M0,40 C90,80 300,0 390,30 L390,60 L0,60 Z" fill="var(--ax-paper, #090812)"/>
         </svg>
       </div>
 
@@ -2071,7 +2183,7 @@ html, body {
         <div class="ax-field">
           <label>Gamer tag / Username</label>
           <div class="ax-input-wrap">
-            <span class="ax-icon">👤</span>
+            <span class="ax-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
             <input type="text" id="axInputSignupTag" placeholder="Choose a display name" autocomplete="username">
           </div>
         </div>
@@ -2079,7 +2191,7 @@ html, body {
         <div class="ax-field">
           <label>Email</label>
           <div class="ax-input-wrap">
-            <span class="ax-icon">✉</span>
+            <span class="ax-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
             <input type="email" id="axInputSignupEmail" placeholder="you@arenax.cyou" autocomplete="email">
           </div>
         </div>
@@ -2087,7 +2199,7 @@ html, body {
         <div class="ax-field">
           <label>Password</label>
           <div class="ax-input-wrap">
-            <span class="ax-icon">🔒</span>
+            <span class="ax-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
             <input type="password" id="axInputSignupPass" placeholder="At least 6 characters" autocomplete="new-password">
             <span class="ax-toggle-eye" onclick="window.toggleAxPasswordVisibility('axInputSignupPass', this)">Show</span>
           </div>
@@ -2095,9 +2207,9 @@ html, body {
 
         <!-- Terms Agreement Checkbox -->
         <div class="ax-terms-box">
-          <input type="checkbox" id="axSignupTerms" checked class="mt-0.5 w-3.5 h-3.5 accent-[#E86C5C] rounded cursor-pointer">
+          <input type="checkbox" id="axSignupTerms" checked class="mt-0.5 w-3.5 h-3.5 accent-[#7C3AED] rounded cursor-pointer">
           <label for="axSignupTerms">
-            I agree to the <span class="text-[#E86C5C] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mTerms')?.classList.remove('hidden')">Terms</span> & <span class="text-[#E86C5C] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mPrivacy')?.classList.remove('hidden')">Privacy Policy</span>.
+            I agree to the <span class="text-[#A855F7] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mTerms')?.classList.remove('hidden')">Terms</span> & <span class="text-[#A855F7] font-semibold hover:underline cursor-pointer" onclick="document.getElementById('mPrivacy')?.classList.remove('hidden')">Privacy Policy</span>.
           </label>
         </div>
 
@@ -2579,43 +2691,42 @@ html, body {
 </div>
 
 <!-- ==================== MAIN DASHBOARD SCREEN ==================== -->
-<div id="sDash" class="hidden flex flex-col h-screen overflow-hidden relative">
-  <!-- Stadium ambient light and pitch markings overlay -->
-  <div class="absolute inset-0 pointer-events-none opacity-[0.04] overflow-hidden select-none z-0">
-    <div class="absolute inset-4 border-2 border-emerald-500 rounded-2xl"></div>
-    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-emerald-500"></div>
-    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full border-2 border-emerald-500"></div>
-    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-emerald-500"></div>
+<div id="sDash" class="hidden flex flex-col h-screen overflow-hidden relative bg-[#090812]">
+  <!-- Subtle Midnight Black & Electric Purple Arena Ambient Overlay -->
+  <div class="absolute inset-0 pointer-events-none opacity-[0.06] overflow-hidden select-none z-0">
+    <div class="absolute inset-6 border border-[#7C3AED]/50 rounded-3xl"></div>
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-[#A855F7]/40"></div>
   </div>
-  <!-- Emerald ambient glowing lights -->
-  <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-emerald-500/[0.04] rounded-full filter blur-[100px] pointer-events-none select-none z-0"></div>
-  <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-emerald-500/[0.04] rounded-full filter blur-[100px] pointer-events-none select-none z-0"></div>
+  <!-- Electric Purple ambient lights -->
+  <div class="absolute top-0 right-0 w-[420px] h-[420px] bg-[#7C3AED]/[0.07] rounded-full filter blur-[110px] pointer-events-none select-none z-0"></div>
+  <div class="absolute bottom-0 left-0 w-[420px] h-[420px] bg-[#A855F7]/[0.05] rounded-full filter blur-[110px] pointer-events-none select-none z-0"></div>
   
   <!-- TOPBAR -->
-  <nav class="h-[56px] bg-panel border-b border-bdr flex items-center justify-between px-4 flex-shrink-0 z-50">
-    <div class="font-display text-xl font-bold tracking-wider text-t1 flex items-center">
-      <img src="arenax_logo_user_1783946436893.jpg"  alt="ArenaX Logo" class="w-6 h-6 object-cover mr-2 rounded-lg border border-gold/20" referrerPolicy="no-referrer" />Arena<span class="text-gold">X</span>
+  <nav class="h-[56px] bg-[#171026]/95 [data-theme='light']_:bg-panel backdrop-blur-md border-b border-[#373047] flex items-center justify-between px-3 sm:px-4 flex-shrink-0 z-50">
+    <div class="font-display text-lg sm:text-xl font-bold tracking-wider text-white [data-theme='light']_:text-t1 flex items-center whitespace-nowrap">
+      <img src="/arenax-mark-v2.png" alt="ArenaX Logo" class="w-6 h-6 object-contain mr-1.5 sm:mr-2 rounded-lg border border-[#F5B82E]/30 bg-[#090812]" />Arena<span class="text-[#F5B82E]">X</span>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <!-- App Download Button (Direct APK Download) -->
-      <a id="btnDownloadApp" href="https://github.com/kpllahore123-maker/arenaX/releases/latest/download/ArenaX.apk" target="_blank" rel="noopener noreferrer" download="ArenaX.apk" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-500 text-white border border-emerald-400/40 rounded-lg text-[11px] sm:text-xs font-bold transition shadow-[0_0_12px_rgba(16,185,129,0.25)] hover:shadow-[0_0_20px_rgba(16,185,129,0.45)] active:scale-[0.98] cursor-pointer z-50 no-underline whitespace-nowrap" title="Download ArenaX App (Android APK)">
-        <i class="fab fa-android text-sm text-white"></i>
-        <span>Download ArenaX App</span>
+      <a id="btnDownloadApp" href="https://github.com/kpllahore123-maker/arenaX/releases/latest/download/ArenaX.apk" target="_blank" rel="noopener noreferrer" download="ArenaX.apk" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-[#171326] hover:bg-[#1E1833] text-white border border-[#373047] hover:border-[#A855F7]/60 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-200 active:scale-[0.98] cursor-pointer z-50 no-underline whitespace-nowrap shadow-sm" title="Download ArenaX App (Android APK)">
+        <i class="fab fa-android text-sm text-[#3DDC84]"></i>
+        <span class="sm:hidden">Get App</span>
+        <span class="hidden sm:inline">Download ArenaX App</span>
       </a>
 
       <!-- Topbar Menu Button (Hamburger) -->
-      <button id="bTopbarMenu" class="relative w-9 h-9 bg-card border border-bdr rounded-full flex items-center justify-center text-sm text-t2 hover:text-gold transition" title="Menu Hub">
+      <button id="bTopbarMenu" class="relative w-8 h-8 sm:w-9 sm:h-9 bg-[#171326] border border-[#373047] hover:border-[#A855F7]/60 rounded-full flex items-center justify-center text-xs sm:text-sm text-[#A99FB9] hover:text-white transition-all duration-200 cursor-pointer flex-shrink-0" title="Menu Hub">
         <i class="fas fa-bars"></i>
       </button>
 
       <!-- Notification Bell -->
-      <button id="bBell" class="relative w-9 h-9 bg-card border border-bdr rounded-full flex items-center justify-center text-sm text-t2 hover:text-gold transition cursor-pointer" title="Notifications" aria-label="Notifications">
+      <button id="bBell" class="relative w-8 h-8 sm:w-9 sm:h-9 bg-[#171326] border border-[#373047] hover:border-[#A855F7]/60 rounded-full flex items-center justify-center text-xs sm:text-sm text-[#A99FB9] hover:text-white transition-all duration-200 cursor-pointer flex-shrink-0" title="Notifications" aria-label="Notifications">
         <i class="fas fa-bell"></i>
-        <span id="notifDot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-amber-400 rounded-full ring-2 ring-[#0c101b] shadow-[0_0_8px_rgba(251,191,36,0.9)] hidden"></span>
+        <span id="notifDot" class="absolute top-1.5 right-1.5 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-[#F5B82E] rounded-full ring-2 ring-[#171026] shadow-[0_0_8px_rgba(245,184,46,0.9)] hidden"></span>
       </button>
 
-      <div class="w-9 h-9 rounded-full overflow-hidden border-2 border-gold flex-shrink-0 ml-1">
-        <img id="avImg" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" alt="Avatar" class="w-full h-full object-cover"/>
+      <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-[#7C3AED] shadow-[0_0_10px_rgba(124,58,237,0.35)] flex-shrink-0 ml-0.5 sm:ml-1 bg-[#171326]">
+        <img id="avImg" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23171026%22/%3E%3Ccircle cx=%2232%22 cy=%2224%22 r=%2212%22 fill=%22%237C3AED%22/%3E%3Cpath d=%22M12 56c0-11 9-18 20-18s20 7 20 18%22 fill=%22%23A855F7%22/%3E%3C/svg%3E';" alt="Avatar" class="w-full h-full object-cover"/>
       </div>
     </div>
   </nav>
@@ -2691,171 +2802,234 @@ html, body {
   </div>
 
   <!-- MAIN SCROLLABLE CONTAINER -->
-  <div id="mainScrollContainer" class="flex-1 overflow-y-auto p-4 space-y-4 pb-[80px]">
+  <div id="mainScrollContainer" class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 space-y-5" style="padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));">
 
     <!-- ── HOME TAB ── -->
-    <section id="tHome" class="tab space-y-4 max-w-md mx-auto">
-      <!-- Top Interface Header Card matching User Image (Dark themed) -->
-      <div class="relative overflow-hidden rounded-2xl bg-card border border-bdr p-4 shadow-lg bg-cover bg-center bg-no-repeat" style="background-image: url('/bg.png');">
-        <!-- Overlay: dark atmospheric gradient in dark theme, light in light theme -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[#090c16]/90 via-[#0c101d]/92 to-[#080a12]/96 [data-theme='light']_:from-white/80 [data-theme='light']_:to-slate-100/90 pointer-events-none"></div>
+    <section id="tHome" class="tab space-y-5 max-w-md md:max-w-2xl lg:max-w-5xl mx-auto">
+      <!-- Top Profile Header Card -->
+      <div class="relative overflow-hidden rounded-2xl bg-[#171326] border border-[#373047] p-4 sm:p-6 shadow-[0_12px_32px_rgba(9,8,18,0.65)] bg-cover bg-center bg-no-repeat" style="background-image: url('/bg.png');">
+        <!-- Atmospheric Midnight Black & Dark Purple Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-br from-[#171026]/92 via-[#090812]/88 to-[#171326]/95 [data-theme='light']_:from-white/85 [data-theme='light']_:to-slate-100/92 pointer-events-none"></div>
+        <!-- Subtle top violet highlight edge -->
+        <div class="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#A855F7]/50 to-transparent pointer-events-none"></div>
 
-        <!-- Background Mosque Silhouette & Ambient Glow -->
+        <!-- Background Silhouette -->
         <div class="absolute inset-0 opacity-15 pointer-events-none flex items-end justify-center">
-          <svg viewBox="0 0 500 150" class="w-full h-full text-purple-400/25 fill-current">
+          <svg viewBox="0 0 500 150" class="w-full h-full text-[#A855F7]/25 fill-current">
             <path d="M50,150 L50,80 L60,80 L60,150 M440,150 L440,80 L450,80 L450,150 M250,150 C200,150 190,70 250,50 C310,70 300,150 250,150 Z M190,150 L190,100 L200,100 L200,150 M300,150 L300,100 L310,100 L310,150" />
           </svg>
         </div>
 
-        <!-- Top Row: Avatar + AX Coins + Events -->
-        <div class="relative z-10 flex items-center justify-between gap-3 mb-6">
-          <div class="flex items-center gap-3">
-            <!-- User Avatar -->
-            <div onclick="switchTab('Profile')" class="w-12 h-12 rounded-full overflow-hidden border-2 border-gold/40 hover:border-gold cursor-pointer hover:scale-105 transition shadow-md flex-shrink-0">
-              <img id="homeAvImg" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" alt="Avatar" class="w-full h-full object-cover"/>
-            </div>
-
-            <!-- AX Coins Pill (Click to open Wallet tab) -->
-            <div onclick="switchTab('Wallet')" class="flex items-center gap-2 bg-[#141928]/90 [data-theme='light']_:bg-white/95 hover:bg-[#1c2338] [data-theme='light']_:hover:bg-white border border-gold/30 [data-theme='light']_:border-slate-200 px-3.5 py-1.5 rounded-full cursor-pointer transition shadow-md group">
-              <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[#f0c040] to-[#b8860b] flex items-center justify-center text-[#111420] text-xs font-black shadow group-hover:scale-105 transition">
-                <i class="fas fa-coins"></i>
+        <!-- Top Row: Player Identity (Avatar + Name + Level) & Wallet + Quick Actions -->
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <!-- Left: Premium Circular Avatar + Username & Level -->
+          <div class="flex items-center gap-4 min-w-0">
+            <div onclick="switchTab('Profile')" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-[#7C3AED] via-[#A855F7] to-[#F5B82E] shadow-[0_0_16px_rgba(124,58,237,0.45)] cursor-pointer hover:scale-105 transition-transform duration-200 flex-shrink-0 ml-1 my-1" title="View Profile">
+              <div class="relative w-full h-full rounded-full overflow-hidden bg-[#090812]">
+                <img id="homeAvImg" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23171026%22/%3E%3Ccircle cx=%2232%22 cy=%2224%22 r=%2212%22 fill=%22%237C3AED%22/%3E%3Cpath d=%22M12 56c0-11 9-18 20-18s20 7 20 18%22 fill=%22%23A855F7%22/%3E%3C/svg%3E';" alt="Player Avatar" class="w-full h-full object-cover"/>
               </div>
-              <span id="homeCoinsVal" class="font-extrabold text-sm text-t1 tracking-wide">225</span>
-              <span class="text-gold font-bold text-sm ml-0.5">+</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div onclick="switchTab('Profile')" id="homeUserName" class="font-display text-base sm:text-lg font-extrabold text-white tracking-tight truncate cursor-pointer hover:text-[#A855F7] transition-colors leading-tight">
+                Player
+              </div>
+              <div class="flex items-center gap-2 text-xs text-[#A99FB9] mt-0.5">
+                <span class="inline-flex items-center gap-1 font-semibold text-[#A855F7]">
+                  Lv. <span id="homeUserLevelVal" class="tabular-nums text-white">1</span>
+                </span>
+                <span id="homeUserTierSep" class="hidden text-[#373047]" aria-hidden="true">·</span>
+                <span id="homeUserTier" class="hidden font-bold text-[#F5B82E]">VIP</span>
+              </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <!-- First Topup Benefits Gift Pack Entry Point -->
-            <button id="btnFirstTopupGiftPack" onclick="window.openFirstTopupModal()" class="flex flex-col items-center justify-center transition group cursor-pointer" title="First Topup Benefits">
-              <div class="w-9 h-9 rounded-full bg-amber-500/15 [data-theme='light']_:bg-amber-50 border border-amber-500/30 [data-theme='light']_:border-amber-200 flex items-center justify-center text-base shadow-sm group-hover:scale-105 group-hover:border-amber-400 transition">
-                <img src="/giftpack.png" alt="Gift Pack" class="w-7 h-7 object-contain drop-shadow" />
+          <!-- Right: Gaming Coin Balance + Gift Pack / Rewards / Events -->
+          <div class="flex items-center justify-between md:justify-end gap-2.5 sm:gap-3.5 flex-wrap">
+            <!-- Gaming Coin Balance Module -->
+            <button type="button" onclick="switchTab('Wallet')" class="flex items-center gap-2.5 bg-[#090812]/90 hover:bg-[#171026] border border-[#F5B82E]/40 hover:border-[#F5B82E]/80 px-3 py-1.5 rounded-xl cursor-pointer transition-all duration-200 shadow-[0_4px_16px_rgba(245,184,46,0.12)] active:scale-[0.98] group" title="Open Wallet">
+              <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[#F5B82E] to-[#C88A0B] flex items-center justify-center text-[#090812] text-[11px] font-black shadow-sm group-hover:scale-105 transition-transform">
+                <i class="fas fa-coins"></i>
               </div>
-              <span class="text-[11px] font-semibold text-t2 group-hover:text-amber-400 transition mt-0.5">Gift Pack</span>
+              <div class="flex items-baseline gap-1 text-left">
+                <span id="homeCoinsVal" class="font-extrabold text-sm text-white tracking-tight tabular-nums">0</span>
+                <span class="text-[10px] font-bold text-[#A99FB9]">AX</span>
+              </div>
+              <span class="w-5 h-5 rounded-md bg-[#F5B82E]/15 text-[#F5B82E] group-hover:bg-[#F5B82E] group-hover:text-[#090812] flex items-center justify-center text-xs font-bold transition-colors">+</span>
             </button>
 
-            <!-- Weekly Rewards Button -->
-            <button onclick="if(typeof window.openWeeklyRewardsModal==='function')window.openWeeklyRewardsModal(true)" class="flex flex-col items-center justify-center transition group cursor-pointer" title="Weekly Rewards">
-              <div class="w-9 h-9 rounded-full bg-amber-500/15 [data-theme='light']_:bg-amber-50 border border-amber-500/30 [data-theme='light']_:border-amber-200 text-amber-400 [data-theme='light']_:text-amber-600 flex items-center justify-center text-base shadow-sm group-hover:scale-110 group-hover:border-amber-400 transition">
-                <i class="fas fa-gift"></i>
-              </div>
-              <span class="text-[11px] font-semibold text-t2 group-hover:text-amber-400 transition mt-0.5">Rewards</span>
-            </button>
+            <div class="flex items-center gap-2.5 sm:gap-3">
+              <!-- First Topup Benefits Gift Pack Entry Point -->
+              <button id="btnFirstTopupGiftPack" onclick="window.openFirstTopupModal()" class="flex flex-col items-center justify-center transition group cursor-pointer" title="First Topup Benefits">
+                <div class="w-9 h-9 rounded-xl bg-[#F5B82E]/15 border border-[#F5B82E]/35 flex items-center justify-center text-base shadow-sm group-hover:scale-105 group-hover:border-[#F5B82E] transition-all duration-200">
+                  <img src="/giftpack.png" alt="Gift Pack" class="w-6 h-6 object-contain drop-shadow" />
+                </div>
+                <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-[#F5B82E] transition-colors mt-1">Gift Pack</span>
+              </button>
 
-            <!-- Events Star Button -->
-            <button onclick="switchTab('Tour')" class="flex flex-col items-center justify-center transition group cursor-pointer" title="Tournaments & Events">
-              <div class="w-9 h-9 rounded-full bg-teal-500/15 [data-theme='light']_:bg-teal-50 border border-teal-500/30 [data-theme='light']_:border-teal-200 text-teal-400 [data-theme='light']_:text-teal-600 flex items-center justify-center text-base shadow-sm group-hover:scale-110 group-hover:border-teal-400 transition">
-                <i class="fas fa-star"></i>
-              </div>
-              <span class="text-[11px] font-semibold text-t2 group-hover:text-teal-400 transition mt-0.5">Events</span>
-            </button>
+              <!-- Weekly Rewards Button -->
+              <button onclick="if(typeof window.openWeeklyRewardsModal==='function')window.openWeeklyRewardsModal(true)" class="flex flex-col items-center justify-center transition group cursor-pointer" title="Weekly Rewards">
+                <div class="w-9 h-9 rounded-xl bg-[#F5B82E]/15 border border-[#F5B82E]/35 text-[#F5B82E] flex items-center justify-center text-sm shadow-sm group-hover:scale-105 group-hover:border-[#F5B82E] transition-all duration-200">
+                  <i class="fas fa-gift"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-[#F5B82E] transition-colors mt-1">Rewards</span>
+              </button>
+
+              <!-- Events Button -->
+              <button onclick="switchTab('Tour')" class="flex flex-col items-center justify-center transition group cursor-pointer" title="Tournaments & Events">
+                <div class="w-9 h-9 rounded-xl bg-[#7C3AED]/20 border border-[#A855F7]/40 text-[#A855F7] flex items-center justify-center text-sm shadow-sm group-hover:scale-105 group-hover:border-[#A855F7] group-hover:bg-[#7C3AED]/30 transition-all duration-200">
+                  <i class="fas fa-star"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-white transition-colors mt-1">Events</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- 3 Circular Action Items: Ranking, Tasks, Friends -->
-        <div class="relative z-10 grid grid-cols-3 gap-2 pt-1 text-center">
+        <!-- 3 Quick Action Items: Ranking, Tasks, Friends -->
+        <div class="relative z-10 grid grid-cols-3 gap-3 pt-4 border-t border-[#373047]/70 text-center">
           <!-- Ranking -->
-          <div onclick="openRankingModal()" class="flex flex-col items-center cursor-pointer group">
-            <div class="relative w-14 h-14 rounded-full bg-gradient-to-b from-purple-500/20 to-purple-900/40 [data-theme='light']_:from-purple-100 [data-theme='light']_:to-purple-50 border-2 border-purple-500/40 [data-theme='light']_:border-purple-300 p-0.5 flex items-center justify-center shadow-md group-hover:scale-105 group-hover:border-purple-400 transition">
-              <div class="absolute -top-1 -left-1 text-gold text-xs drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+          <div onclick="openRankingModal()" class="ax-home-tile flex flex-col items-center cursor-pointer group py-1">
+            <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#090812]/80 border-2 border-[#7C3AED]/60 group-hover:border-[#A855F7] p-0.5 flex items-center justify-center shadow-[0_4px_14px_rgba(124,58,237,0.2)] group-hover:scale-105 transition-all duration-200">
+              <div class="absolute -top-1.5 -left-1 text-[#F5B82E] text-xs drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                 <i class="fas fa-crown"></i>
               </div>
-              <img id="homeRankingAv" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" alt="Ranking" class="w-11 h-11 rounded-full object-cover pointer-events-none"/>
+              <img id="homeRankingAv" src="https://api.dicebear.com/7.x/bottts/svg?seed=ax" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23171026%22/%3E%3Ccircle cx=%2232%22 cy=%2224%22 r=%2212%22 fill=%22%237C3AED%22/%3E%3Cpath d=%22M12 56c0-11 9-18 20-18s20 7 20 18%22 fill=%22%23A855F7%22/%3E%3C/svg%3E';" alt="Ranking" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover pointer-events-none"/>
             </div>
-            <span class="text-[11px] font-semibold text-t2 group-hover:text-t1 transition mt-1.5">Ranking</span>
+            <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-white transition-colors mt-1.5">Ranking</span>
           </div>
 
           <!-- Tasks -->
-          <div onclick="openTasksModal()" class="flex flex-col items-center cursor-pointer group">
-            <div class="w-14 h-14 rounded-[18px] bg-gradient-to-b from-sky-500/20 to-sky-900/40 [data-theme='light']_:from-sky-100 [data-theme='light']_:to-sky-50 border-2 border-sky-500/40 [data-theme='light']_:border-sky-300 p-0.5 flex items-center justify-center shadow-md group-hover:scale-105 group-hover:border-sky-400 transition">
-              <div class="w-10 h-10 bg-[#0d121f] [data-theme='light']_:bg-white/80 border border-sky-500/25 [data-theme='light']_:border-transparent rounded-xl flex items-center justify-center text-xl shadow-xs group-hover:border-sky-400 transition">
-                <i class="fas fa-clipboard-check text-rose-400"></i>
-              </div>
+          <div onclick="openTasksModal()" class="ax-home-tile flex flex-col items-center cursor-pointer group py-1">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#171026] border border-[#373047] group-hover:border-[#A855F7]/70 flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:shadow-[0_4px_16px_rgba(124,58,237,0.25)] transition-all duration-200">
+              <i class="fas fa-clipboard-check text-[#A855F7] text-lg sm:text-xl"></i>
             </div>
-            <span class="text-[11px] font-semibold text-t2 group-hover:text-t1 transition mt-1.5">Tasks</span>
+            <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-white transition-colors mt-1.5">Tasks</span>
           </div>
 
           <!-- Friends -->
-          <div onclick="switchTab('Chat')" class="flex flex-col items-center cursor-pointer group">
-            <div class="w-14 h-14 rounded-[18px] bg-gradient-to-b from-emerald-500/20 to-emerald-900/40 [data-theme='light']_:from-emerald-100 [data-theme='light']_:to-emerald-50 border-2 border-emerald-500/40 [data-theme='light']_:border-emerald-300 p-0.5 flex items-center justify-center shadow-md group-hover:scale-105 group-hover:border-emerald-400 transition">
-              <div class="w-10 h-10 bg-[#0d121f] [data-theme='light']_:bg-white/80 border border-emerald-500/25 [data-theme='light']_:border-transparent rounded-xl flex items-center justify-center text-xl shadow-xs group-hover:border-emerald-400 transition">
-                <i class="fas fa-user-alt text-emerald-400"></i>
-              </div>
+          <div onclick="switchTab('Chat')" class="ax-home-tile flex flex-col items-center cursor-pointer group py-1">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#171026] border border-[#373047] group-hover:border-[#A855F7]/70 flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:shadow-[0_4px_16px_rgba(124,58,237,0.25)] transition-all duration-200">
+              <i class="fas fa-user-group text-[#A855F7] text-lg sm:text-xl"></i>
             </div>
-            <span class="text-[11px] font-semibold text-t2 group-hover:text-t1 transition mt-1.5">Friends</span>
+            <span class="text-[11px] font-semibold text-[#A99FB9] group-hover:text-white transition-colors mt-1.5">Friends</span>
           </div>
         </div>
       </div>
 
-      <!-- Featured Event Card -->
-      <div class="p-4 bg-gradient-to-r from-amber-500/10 via-panel to-amber-500/5 border border-gold/40 rounded-2xl flex items-center justify-between gap-4 shadow-sm">
-        <div class="space-y-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-gold/20 px-2 py-0.5 rounded border border-gold/40">
-            Featured Championship
-          </span>
-          <h3 class="font-display text-lg font-extrabold text-t1">ArenaX Champions Cup</h3>
-          <p class="text-xs text-t2">Assemble or claim a spot in a 4-Player squad! 50,000 AX prize pool.</p>
-        </div>
-        <button onclick="switchTab('Tour')" class="px-4 py-2 bg-gold hover:bg-[#e8b830] text-[#1a1a1a] text-xs font-extrabold rounded-xl transition whitespace-nowrap shadow-md active:scale-95 cursor-pointer">
-          Join Now
-        </button>
-      </div>
+      <!-- Responsive Main Grid: Featured Championship (Left) + Explore (Right) on Desktop -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Featured Championship (Main Attraction) -->
+        <div class="lg:col-span-7 flex">
+          <div id="homeFeaturedCard" class="w-full p-5 sm:p-6 bg-gradient-to-br from-[#171026] via-[#171326] to-[#090812] border border-[#7C3AED]/45 hover:border-[#A855F7]/75 rounded-2xl flex flex-col justify-between gap-5 relative overflow-hidden shadow-[0_14px_38px_rgba(124,58,237,0.18)] transition-all duration-200">
+            <!-- Atmospheric violet spotlight -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#7C3AED]/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-6 -right-4 text-7xl sm:text-8xl text-[#F5B82E]/[0.06] pointer-events-none select-none">
+              <i class="fas fa-trophy"></i>
+            </div>
 
-      <!-- Explore Section -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-display text-base font-extrabold text-t1 flex items-center gap-2">
-            <i class="fas fa-compass text-gold"></i> Explore
-          </h3>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Message Card -->
-          <div onclick="switchTab('Chat')" class="p-3.5 bg-card hover:bg-panel border border-bdr hover:border-gold/50 rounded-2xl flex items-center justify-between transition cursor-pointer group shadow-sm">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 bg-sky-500/10 border border-sky-500/30 text-sky-500 rounded-xl flex items-center justify-center text-lg group-hover:scale-110 transition shrink-0">
-                <i class="fas fa-comments"></i>
+            <div class="relative z-10 space-y-3">
+              <!-- Top Kicker & Live/Upcoming Real Status -->
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A855F7]">
+                  Featured Championship
+                </span>
+                <span id="homeFeatStatus" class="text-[11px] font-semibold text-[#A855F7]">
+                  Open Registration
+                </span>
               </div>
-              <div>
-                <h4 class="font-bold text-t1 text-sm group-hover:text-amber-500 transition">Message</h4>
-                <p class="text-xs text-t2">chat with your friend</p>
+
+              <!-- Title & Summary -->
+              <div class="space-y-1.5">
+                <h3 id="homeFeatName" class="font-display text-2xl sm:text-[26px] font-extrabold text-white tracking-tight leading-tight">
+                  ArenaX Champions Cup
+                </h3>
+                <p id="homeFeatDesc" class="text-xs sm:text-sm text-[#A99FB9] leading-relaxed max-w-xl">
+                  Assemble or claim a spot in a 4-Player squad! Compete for championship glory and rewards.
+                </p>
+              </div>
+
+              <!-- Highlighted Prize Pool & Real Metadata -->
+              <div class="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div class="flex items-center gap-2">
+                  <i class="fas fa-trophy text-[#F5B82E] text-sm"></i>
+                  <span class="text-xs text-[#A99FB9]">Prize Pool:</span>
+                  <span id="homeFeatPrize" class="font-display text-lg font-extrabold text-[#F5B82E] tabular-nums">50,000 AX</span>
+                </div>
+                <span id="homeFeatMeta" class="text-xs text-[#A99FB9] hidden"></span>
+                <span id="homeFeatCountdown" class="text-xs font-semibold text-[#A855F7] tabular-nums hidden"></span>
               </div>
             </div>
-            <div class="w-8 h-8 rounded-full bg-panel border border-bdr group-hover:border-gold/40 flex items-center justify-center text-t2 group-hover:text-t1 transition text-xs">
-              <i class="fas fa-chevron-right"></i>
+
+            <!-- Action Row -->
+            <div class="relative z-10 flex items-center justify-between gap-4 pt-3 border-t border-[#373047]/70">
+              <div id="homeFeatSchedule" class="text-xs text-[#A99FB9] truncate">
+                4-Player Squad Tournament
+              </div>
+              <button onclick="switchTab('Tour')" class="ax-featured-cta px-6 py-2.5 bg-[#7C3AED] hover:bg-[#8B5CF6] text-white text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 whitespace-nowrap shadow-[0_6px_20px_rgba(124,58,237,0.38)] hover:shadow-[0_8px_24px_rgba(168,85,247,0.48)] active:scale-[0.98] cursor-pointer inline-flex items-center gap-2 flex-shrink-0">
+                <span>Join Now</span>
+                <i class="fas fa-arrow-right text-[11px]"></i>
+              </button>
             </div>
           </div>
+        </div>
 
-          <!-- Moments Card -->
-          <div onclick="openMomentsFeedModal()" class="p-3.5 bg-card hover:bg-panel border border-bdr hover:border-gold/50 rounded-2xl flex items-center justify-between transition cursor-pointer group shadow-sm">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 bg-amber-500/10 border border-amber-500/30 text-amber-500 rounded-xl flex items-center justify-center text-lg group-hover:scale-110 transition shrink-0">
-                <i class="fas fa-camera text-amber-500"></i>
-              </div>
-              <div>
-                <h4 class="font-bold text-t1 text-sm group-hover:text-amber-500 transition">Moments</h4>
-                <p class="text-xs text-t2">Watch highlights & posts</p>
-              </div>
-            </div>
-            <div class="w-8 h-8 rounded-full bg-panel border border-bdr group-hover:border-gold/40 flex items-center justify-center text-t2 group-hover:text-t1 transition text-xs">
-              <i class="fas fa-chevron-right"></i>
-            </div>
+        <!-- Explore Section -->
+        <div class="lg:col-span-5 flex flex-col space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <h3 class="font-display text-base font-extrabold text-white flex items-center gap-2 tracking-tight">
+              <i class="fas fa-compass text-[#A855F7]"></i> Explore
+            </h3>
           </div>
-
-          <!-- Team Card -->
-          <div id="btnExploreTeam" onclick="window.openTeamsModal ? window.openTeamsModal() : (typeof openGuildsModal === 'function' ? openGuildsModal() : switchTab('Tour'))" class="sm:col-span-2 p-3.5 bg-card hover:bg-panel border border-bdr hover:border-gold/50 rounded-2xl flex items-center justify-between transition cursor-pointer group shadow-sm">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 bg-purple-500/10 border border-purple-500/30 text-purple-400 rounded-xl flex items-center justify-center text-lg group-hover:scale-110 transition shrink-0">
-                <i class="fas fa-shield-halved text-purple-400"></i>
+          <div class="grid grid-cols-1 gap-3 flex-1">
+            <!-- Message Card -->
+            <div onclick="switchTab('Chat')" class="ax-explore-card p-4 bg-[#171326] hover:bg-[#1E1833] border border-[#373047] hover:border-[#A855F7]/70 rounded-2xl flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer group shadow-sm">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 bg-[#7C3AED]/15 border border-[#7C3AED]/35 text-[#A855F7] rounded-xl flex items-center justify-center text-base group-hover:scale-105 group-hover:bg-[#7C3AED]/25 transition-all duration-200 shrink-0">
+                  <i class="fas fa-comments"></i>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-bold text-white text-sm group-hover:text-[#A855F7] transition-colors">Message</h4>
+                  <p class="text-xs text-[#A99FB9] truncate mt-0.5">Chat with your friends</p>
+                </div>
               </div>
-              <div>
-                <h4 class="font-bold text-t1 text-sm group-hover:text-amber-500 transition flex items-center gap-2">
-                  Team <span class="text-[9px] bg-gold/20 text-gold border border-gold/40 px-1.5 py-0.2 rounded font-black uppercase tracking-wider">Guild & Squad</span>
-                </h4>
-                <p class="text-xs text-t2">Guilds, wars, roster & team fights</p>
+              <div class="w-8 h-8 rounded-full bg-[#090812]/60 border border-[#373047] group-hover:border-[#A855F7]/50 flex items-center justify-center text-[#A99FB9] group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 text-xs shrink-0">
+                <i class="fas fa-chevron-right"></i>
               </div>
             </div>
-            <div class="w-8 h-8 rounded-full bg-panel border border-bdr group-hover:border-gold/40 flex items-center justify-center text-t2 group-hover:text-t1 transition text-xs">
-              <i class="fas fa-chevron-right"></i>
+
+            <!-- Moments Card -->
+            <div onclick="openMomentsFeedModal()" class="ax-explore-card p-4 bg-[#171326] hover:bg-[#1E1833] border border-[#373047] hover:border-[#A855F7]/70 rounded-2xl flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer group shadow-sm">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 bg-[#7C3AED]/15 border border-[#7C3AED]/35 text-[#A855F7] rounded-xl flex items-center justify-center text-base group-hover:scale-105 group-hover:bg-[#7C3AED]/25 transition-all duration-200 shrink-0">
+                  <i class="fas fa-camera"></i>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-bold text-white text-sm group-hover:text-[#A855F7] transition-colors">Moments</h4>
+                  <p class="text-xs text-[#A99FB9] truncate mt-0.5">Watch highlights & posts</p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-[#090812]/60 border border-[#373047] group-hover:border-[#A855F7]/50 flex items-center justify-center text-[#A99FB9] group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 text-xs shrink-0">
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+
+            <!-- Team Card -->
+            <div id="btnExploreTeam" onclick="window.openTeamsModal ? window.openTeamsModal() : (typeof openGuildsModal === 'function' ? openGuildsModal() : switchTab('Tour'))" class="ax-explore-card p-4 bg-[#171326] hover:bg-[#1E1833] border border-[#373047] hover:border-[#A855F7]/70 rounded-2xl flex items-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] cursor-pointer group shadow-sm">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 bg-[#7C3AED]/15 border border-[#7C3AED]/35 text-[#A855F7] rounded-xl flex items-center justify-center text-base group-hover:scale-105 group-hover:bg-[#7C3AED]/25 transition-all duration-200 shrink-0">
+                  <i class="fas fa-shield-halved"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-white text-sm group-hover:text-[#A855F7] transition-colors">Team</h4>
+                    <span class="text-[10px] font-semibold text-[#F5B82E]">· Guild & Squad</span>
+                  </div>
+                  <p class="text-xs text-[#A99FB9] truncate mt-0.5">Guilds, wars, roster & team fights</p>
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-[#090812]/60 border border-[#373047] group-hover:border-[#A855F7]/50 flex items-center justify-center text-[#A99FB9] group-hover:text-white group-hover:translate-x-0.5 transition-all duration-200 text-xs shrink-0">
+                <i class="fas fa-chevron-right"></i>
+              </div>
             </div>
           </div>
         </div>
@@ -3073,6 +3247,73 @@ html, body {
         <div id="tList" class="space-y-3">
           <!-- Rendered dynamically -->
         </div>
+      </div>
+    </section>
+
+    <!-- ── COMPETE SCREEN ── -->
+    <section id="tCompete" class="tab hidden max-w-[460px] mx-auto w-full space-y-4">
+      <style>
+        #tCompete .ax-compete-tab {
+          color: #898397;
+          transition: color 0.2s ease;
+        }
+        #tCompete .ax-compete-tab:hover {
+          color: #FFFFFF;
+        }
+        #tCompete .ax-compete-tab.is-active {
+          color: #FFFFFF;
+        }
+        #tCompete .ax-compete-tab .ax-compete-underline {
+          opacity: 0;
+          transform: scaleX(0.4);
+          transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #tCompete .ax-compete-tab.is-active .ax-compete-underline {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+        @keyframes axCompeteTrophyFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes axCompeteOrbitPulse {
+          0%, 100% { opacity: 0.72; transform: rotate(-20deg) scale(1); }
+          50% { opacity: 1; transform: rotate(-18deg) scale(1.03); }
+        }
+        @keyframes axCompeteOrbitSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes axCompeteParticleDrift {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.35; }
+          50% { transform: translate3d(4px, -12px, 0) scale(1.2); opacity: 0.95; }
+        }
+        #tCompete .ax-compete-trophy-float {
+          animation: axCompeteTrophyFloat 4.2s ease-in-out infinite;
+        }
+        #tCompete .ax-compete-orbit-ring {
+          animation: axCompeteOrbitPulse 5.2s ease-in-out infinite;
+        }
+        #tCompete .ax-compete-orbit-spin {
+          animation: axCompeteOrbitSpin 14s linear infinite;
+        }
+        #tCompete .ax-compete-particle {
+          animation: axCompeteParticleDrift 4s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #tCompete .ax-compete-tab,
+          #tCompete .ax-compete-tab .ax-compete-underline,
+          #tCompete .ax-compete-trophy-float,
+          #tCompete .ax-compete-orbit-ring,
+          #tCompete .ax-compete-orbit-spin,
+          #tCompete .ax-compete-particle {
+            transition: none !important;
+            animation: none !important;
+          }
+        }
+      </style>
+      <div id="competeRoot" class="w-full">
+        <!-- Rendered dynamically from real tournament data -->
       </div>
     </section>
 
@@ -4021,40 +4262,83 @@ html, body {
 
   </div>
 
-  <!-- BOTTOM FOOTER NAVIGATION (Curved Dock with Raised Center Blue Circle Button) -->
-  <nav class="fixed bottom-0 left-0 right-0 h-[68px] bg-panel/95 backdrop-blur-xl border-t border-bdr flex items-center justify-around z-45 px-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-    <!-- Left 1: Home -->
-    <button class="ni flex-1 flex flex-col items-center justify-center gap-1 text-[10px] text-t3 transition duration-200 relative py-1 hover:text-t1 group" data-t="Home">
-      <i class="fas fa-home text-lg group-hover:scale-110 transition-transform"></i>
-      <span id="navHomeText" class="font-medium">Home</span>
+  <!-- FLOATING MOBILE-FIRST BOTTOM NAVIGATION -->
+  <nav
+    id="axFloatingNav"
+    aria-label="Primary Navigation"
+    class="fixed z-[60] left-3 right-3 sm:left-4 sm:right-4 mx-auto max-w-[460px] h-[64px] rounded-[24px] bg-[#171026]/95 [data-theme='light']_:bg-panel/95 backdrop-blur-xl border border-[#373047] grid grid-cols-5 items-center px-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.72),0_0_24px_rgba(124,58,237,0.14)] overflow-visible"
+  >
+    <!-- Subtle inner top edge sheen clipped to 24px corners -->
+    <div class="absolute inset-0 rounded-[24px] overflow-hidden pointer-events-none" aria-hidden="true">
+      <div class="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#A855F7]/25 to-transparent"></div>
+    </div>
+
+    <!-- 1. HOME -->
+    <button
+      type="button"
+      class="ni ax-nav-active relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 cursor-pointer group select-none"
+      data-t="Home"
+      data-nav="Home"
+    >
+      <i class="ax-nav-icon fas fa-home text-[18px] leading-none transition-transform duration-200 group-hover:scale-105"></i>
+      <span id="navHomeText" class="ax-nav-label text-[10px] leading-none tracking-tight">Home</span>
+      <span class="ax-nav-pill" aria-hidden="true"></span>
     </button>
 
-    <!-- Left 2: Wallet -->
-    <button class="ni flex-1 flex flex-col items-center justify-center gap-1 text-[10px] text-t3 transition duration-200 relative py-1 hover:text-t1 group" data-t="Wallet">
-      <i class="fas fa-wallet text-lg group-hover:scale-110 transition-transform"></i>
-      <span id="navWalletText" class="font-medium">Wallet</span>
+    <!-- 2. TOURNAMENTS -->
+    <button
+      type="button"
+      class="ni relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 cursor-pointer group select-none"
+      data-t="Tour"
+      data-nav="Tournaments"
+    >
+      <svg class="ax-nav-icon w-[18px] h-[18px] transition-transform duration-200 group-hover:scale-105" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21.2 2.8a1 1 0 0 0-1.1-.2L14 5.2 6.7 12.5l-1.9-1.9-1.4 1.4 2.2 2.2-3.3 3.3 1.4 1.4 3.3-3.3 2.2 2.2 1.4-1.4-1.9-1.9L16 7.2l2.6-6.1a1 1 0 0 0-.2-1.1zM3.9 2.6a1 1 0 0 0-1.1.2 1 1 0 0 0-.2 1.1L5.2 10l3.7 3.7 1.4-1.4L6.6 8.6 3.9 2.6zm16.7 14.3-2.2-2.2 1.4-1.4-1.4-1.4-2.2 2.2-1.8-1.8-1.4 1.4 1.8 1.8-2.2 2.2 1.4 1.4 2.2-2.2 3.3 3.3 1.4-1.4-3.3-3.3z"/>
+      </svg>
+      <span id="navTournamentsText" class="ax-nav-label text-[9.5px] sm:text-[10px] leading-none tracking-tight whitespace-nowrap">Tournaments</span>
+      <span class="ax-nav-pill" aria-hidden="true"></span>
     </button>
 
-    <!-- CENTER: Events (Raised Blue Circle Button with event.png) -->
-    <button class="ni flex-1 flex flex-col items-center justify-center text-[10px] text-t3 transition duration-200 relative -mt-5 group" data-t="Tour">
-      <div id="centerEventBtnCircle" class="w-13 h-13 rounded-full bg-gradient-to-tr from-[#4F46E5] via-[#5551FF] to-[#6366F1] text-white flex items-center justify-center shadow-[0_8px_25px_rgba(79,70,229,0.35)] border-4 border-panel transition-all duration-200 group-hover:scale-110 group-active:scale-95 group-hover:shadow-[0_10px_30px_rgba(79,70,229,0.5)]">
-        <img src="event.png" class="w-7 h-7 object-contain drop-shadow" alt="Events" />
-        <i class="fas fa-th-large text-xl text-white hidden"></i>
+    <!-- 3. COMPETE (Elevated Electric Purple Squircle) -->
+    <button
+      type="button"
+      class="ni ax-nav-compete relative h-full min-h-[44px] flex flex-col items-center justify-center cursor-pointer group select-none"
+      data-t="Compete"
+      data-nav="Compete"
+      aria-label="Compete"
+    >
+      <div
+        id="centerEventBtnCircle"
+        class="-mt-4 w-[62px] sm:w-[66px] h-[56px] rounded-[18px] bg-gradient-to-b from-[#8B5CF6] via-[#7C3AED] to-[#6D28D9] border border-[#A855F7]/60 text-white flex flex-col items-center justify-center gap-1 shadow-[0_6px_22px_rgba(124,58,237,0.58)] group-hover:shadow-[0_8px_26px_rgba(168,85,247,0.75)] group-active:scale-[0.94] transition-all duration-200"
+      >
+        <i id="centerEventBtnIcon" class="fas fa-trophy text-[18px] text-white leading-none"></i>
+        <span id="navCompeteText" class="text-[10px] font-bold text-white leading-none tracking-tight">Compete</span>
       </div>
-      <span id="navEventsText" class="font-bold text-[10px] text-t3 group-hover:text-indigo-600 transition-colors mt-0.5">Events</span>
+      <span class="ax-nav-pill" aria-hidden="true"></span>
     </button>
 
-    <!-- Right 1: Voice -->
-    <button class="ni flex-1 flex flex-col items-center justify-center gap-1 text-[10px] text-t3 transition duration-200 relative py-1 hover:text-t1 group" data-t="Voice">
-      <i class="fas fa-microphone text-lg group-hover:scale-110 transition-transform"></i>
-      <span id="navVoiceText" class="font-medium">Voice</span>
-      <span id="voiceDot" class="absolute top-1 right-5 w-2 h-2 rounded-full bg-emerald-500 hidden animate-pulse"></span>
+    <!-- 4. WALLET -->
+    <button
+      type="button"
+      class="ni relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 cursor-pointer group select-none"
+      data-t="Wallet"
+      data-nav="Wallet"
+    >
+      <i class="ax-nav-icon fas fa-wallet text-[17px] leading-none transition-transform duration-200 group-hover:scale-105"></i>
+      <span id="navWalletText" class="ax-nav-label text-[10px] leading-none tracking-tight">Wallet</span>
+      <span class="ax-nav-pill" aria-hidden="true"></span>
     </button>
 
-    <!-- Right 2: Profile -->
-    <button class="ni flex-1 flex flex-col items-center justify-center gap-1 text-[10px] text-t3 transition duration-200 relative py-1 hover:text-t1 group" data-t="Profile">
-      <i class="fas fa-user-circle text-lg group-hover:scale-110 transition-transform"></i>
-      <span id="navProfileText" class="font-medium">Profile</span>
+    <!-- 5. PROFILE -->
+    <button
+      type="button"
+      class="ni relative h-full min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 cursor-pointer group select-none"
+      data-t="Profile"
+      data-nav="Profile"
+    >
+      <i class="ax-nav-icon fas fa-user-circle text-[18px] leading-none transition-transform duration-200 group-hover:scale-105"></i>
+      <span id="navProfileText" class="ax-nav-label text-[10px] leading-none tracking-tight">Profile</span>
+      <span class="ax-nav-pill" aria-hidden="true"></span>
     </button>
 
     <!-- Hidden Chat & Support compatibility element -->
@@ -4094,6 +4378,17 @@ html, body {
       <div>
         <h4 class="font-display text-xs font-bold text-white uppercase tracking-wider">💬 Chat & Friends</h4>
         <p class="text-[9px] text-t3 mt-0.5">Global chat & DMs</p>
+      </div>
+    </div>
+
+    <!-- Voice Rooms Card -->
+    <div id="btnHubVoice" class="bg-card hover:bg-ele/60 border border-bdr hover:border-[#A855F7]/40 rounded-xl p-4 flex items-center gap-3 cursor-pointer transition active:scale-[0.98]">
+      <div class="w-10 h-10 rounded-xl bg-[#7C3AED]/15 text-[#A855F7] border border-[#7C3AED]/30 flex items-center justify-center text-lg flex-shrink-0">
+        <i class="fas fa-microphone"></i>
+      </div>
+      <div>
+        <h4 class="font-display text-xs font-bold text-white uppercase tracking-wider">🎙️ Voice Rooms</h4>
+        <p class="text-[9px] text-t3 mt-0.5">Live squad audio lobbies</p>
       </div>
     </div>
 
@@ -4477,8 +4772,8 @@ html, body {
 </div>
 
 <!-- ==================== ARENAX GUILDS & TEAMS SYSTEM MODAL ==================== -->
-<div id="mGuildSystemModal" class="fixed inset-0 bg-[#0b0c14] z-[240] flex flex-col hidden animate-fade-in w-full h-full p-0 m-0 overflow-hidden">
-  <div id="guildSystemModalContent" class="w-full h-full flex flex-col overflow-hidden text-t1 font-sans p-0 border-0 rounded-none shadow-none">
+<div id="mGuildSystemModal" class="fixed inset-0 bg-[#0B0914] z-[55] flex flex-col hidden animate-fade-in w-full h-full p-0 m-0 overflow-hidden">
+  <div id="guildSystemModalContent" class="w-full h-full flex flex-col overflow-hidden text-[#F5F3FF] font-sans p-0 border-0 rounded-none shadow-none bg-[#0B0914]">
     <!-- Dynamic Guild Lobby / Dashboard Content populated by renderGuildSystemModalContent() -->
   </div>
 </div>
@@ -4745,23 +5040,25 @@ html, body {
       <div class="bg-card/30 border border-bdr/20 p-3 rounded-xl space-y-1.5">
         <h4 class="text-gold font-bold uppercase text-[11px] flex items-center gap-1.5"><i class="fas fa-crown"></i> Team Roles & Hierarchy</h4>
         <p class="text-[11px] leading-relaxed">
-          • <strong>Leader (1 Max)</strong>: Team creator with full control — can promote Guards, kick members, approve join requests, edit announcements, or disband team.<br>
-          • <strong>Guard (2 Max)</strong>: Co-leaders — can kick regular members, approve join requests, edit announcements, and register the team for Team Fights.<br>
-          • <strong>Members (Up to 8 Max)</strong>: Core squad players who participate in fights and donate to treasury.
+          • <strong>Leader (1 Max)</strong>: Full team authority — initiates &amp; responds to Team Fights, accesses Team Management, promotes/demotes Guards, removes members, updates team info/settings, or disbands team.<br>
+          • <strong>Guard (2 Max)</strong>: Co-leaders — help coordinate team members, edit announcements, and register the squad for tournaments.<br>
+          • <strong>Members (Up to 4 Roster)</strong>: Core squad players who view team info &amp; tournaments and contribute to the Treasury.
         </p>
       </div>
 
       <div class="bg-card/30 border border-bdr/20 p-3 rounded-xl space-y-1.5">
         <h4 class="text-gold font-bold uppercase text-[11px] flex items-center gap-1.5"><i class="fas fa-coins"></i> Team Treasury</h4>
         <p class="text-[11px] leading-relaxed">
-          Members can donate AX Coins to the team treasury. Treasury funds contribute to unlocking milestone chests, custom avatar frames, and 2x EXP boosters for the entire team!
+          Members can donate AX Coins to the team treasury. Every 10 AX donated earns +1 Team EXP to build toward Team Fight entry and leaderboard rank!
         </p>
       </div>
 
       <div class="bg-card/30 border border-bdr/20 p-3 rounded-xl space-y-1.5">
-        <h4 class="text-gold font-bold uppercase text-[11px] flex items-center gap-1.5"><i class="fas fa-swords"></i> Team Fight & EXP</h4>
+        <h4 class="text-gold font-bold uppercase text-[11px] flex items-center gap-1.5"><i class="fas fa-swords"></i> Team Fight Rules (Leader Only)</h4>
         <p class="text-[11px] leading-relaxed">
-          Leaders and Guards can register the team for official Team Fight tournaments. Each registration grants a <strong>random 50–200 Team EXP</strong> bonus, ranking your team higher on weekly leaderboards!
+          • Only <strong>Team Leaders</strong> can initiate Team Fight attacks or respond to incoming challenges.<br>
+          • Initiating an attack requires <strong>1,000 Team EXP</strong> (deducted immediately) and verified membership in the official <strong>ArenaX Discord server</strong>.<br>
+          • If the defending Team Leader <strong>rejects</strong> your attack request, <strong>300 Team EXP</strong> is automatically returned to your team.
         </p>
       </div>
     </div>
