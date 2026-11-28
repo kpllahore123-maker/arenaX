@@ -685,7 +685,7 @@ let globalChatUnsub = null;
 let globalChatTypingUnsub = null;
 let globalTypingTimeout = null;
 // Screen Navigation State
-let activeMainTab = 'Profile';
+let activeMainTab = 'Home';
 window.activeMainTab = activeMainTab;
 let activeDMOrientationUid = null;
 let toursData = [];
@@ -1028,11 +1028,28 @@ window.formatPlayerNameHtml = function(userObj, extraClasses = '', badgeSizeClas
   return html;
 };
 
-window.applyAvatarFrame = function(imgElement, isEquipped) {
+function getSafeAvatarUrl(profile) {
+  if (profile && profile.av) return profile.av;
+  const seed = encodeURIComponent((profile && (profile.uid || profile.name)) || 'ax');
+  return `https://api.dicebear.com/7.x/bottts/svg?seed=${seed}`;
+}
+
+function resolveEquippedFrameAsset(profile) {
+  const frameId = (typeof window.getEquippedFrameForUser === 'function')
+    ? window.getEquippedFrameForUser(profile)
+    : (profile && profile.equippedFrameId && profile.equippedFrameId !== 'none' ? profile.equippedFrameId : null);
+
+  if (frameId === 'eagle') return './frame3.png';
+  if (frameId === 'pheonix') return './frame4.png';
+  if (frameId === 'golden-wings') return './frame1.png';
+  return './frame1.png';
+}
+
+window.applyAvatarFrame = function(imgElement, isEquipped, frameSrc) {
   if (!imgElement) return;
   const parent = imgElement.parentElement;
   if (!parent) return;
-  
+
   const computedPos = window.getComputedStyle(parent).position;
   if (computedPos === 'static') {
     parent.style.position = 'relative';
@@ -1047,13 +1064,20 @@ window.applyAvatarFrame = function(imgElement, isEquipped) {
 
   let existingFrame = parent.querySelector('.avatar-frame-overlay');
   if (isEquipped) {
+    const resolvedSrc = frameSrc || './frame1.png';
     if (!existingFrame) {
       existingFrame = document.createElement('img');
       existingFrame.className = 'avatar-frame-overlay absolute -inset-[22%] w-[144%] h-[144%] pointer-events-none z-20 max-w-none object-contain';
-      existingFrame.src = '/arenaX/avatarframe1.svg';
-      existingFrame.onerror = function() { if(this.src.includes('/arenaX/avatarframe1.svg')){this.src='/avatarframe1.svg';}else if(this.src.includes('/avatarframe1.svg')){this.src='/avatarframe1.png';} };
-      existingFrame.alt = 'Avatar Frame';
+      existingFrame.src = resolvedSrc;
+      existingFrame.onerror = function() {
+        this.onerror = null;
+        this.style.display = 'none';
+        this.remove();
+      };
+      existingFrame.alt = '';
       parent.appendChild(existingFrame);
+    } else if (existingFrame.getAttribute('src') !== resolvedSrc) {
+      existingFrame.src = resolvedSrc;
     }
   } else {
     if (existingFrame) {
@@ -1064,19 +1088,22 @@ window.applyAvatarFrame = function(imgElement, isEquipped) {
 
 window.updateAllAvatarFrames = function() {
   const profile = window.userProfile || window.guestProfile || window.currentUser;
+  const equippedFrameId = (typeof window.getEquippedFrameForUser === 'function')
+    ? window.getEquippedFrameForUser(profile)
+    : null;
   const isEquippedLocal = localStorage.getItem('user_frame_equipped') === 'true';
-  const isEquipped = !!(profile ? (profile.frameEquipped !== undefined ? profile.frameEquipped : isEquippedLocal) : isEquippedLocal);
-  
-  if (profile && profile.av) {
-    ['avImg', 'homeAvImg', 'pAv', 'setAv', 'voiceMyAvatar', 'custAvPreview', 'taskModalUserAv', 'custModalFrameAvatar'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.src = profile.av;
-    });
-  }
+  const isEquipped = !!(equippedFrameId || (profile ? (profile.frameEquipped === true) : isEquippedLocal));
+  const frameSrc = resolveEquippedFrameAsset(profile);
 
+  const fallbackAv = getSafeAvatarUrl(profile);
   ['avImg', 'homeAvImg', 'pAv', 'setAv', 'voiceMyAvatar', 'custAvPreview', 'taskModalUserAv', 'custModalFrameAvatar'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) window.applyAvatarFrame(el, isEquipped);
+    if (el) el.src = fallbackAv;
+  });
+
+  ['homeAvImg', 'pAv', 'setAv', 'voiceMyAvatar', 'custAvPreview', 'taskModalUserAv', 'custModalFrameAvatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) window.applyAvatarFrame(el, isEquipped, frameSrc);
   });
 };
 
@@ -1089,15 +1116,27 @@ function boot() {
       return;
     }
     const numId = 'ID: ' + getNumericPlayerId(profile.uid, profile.handle);
+    const safeAv = getSafeAvatarUrl(profile);
     if ($('pName')) $('pName').innerHTML = `${profile.name || 'Player'}${window.getBlueTickBadgeHtml(profile)}`;
     if ($('pHandle')) $('pHandle').textContent = numId;
-    if ($('pAv')) $('pAv').src = profile.av || 'av1.png';
-    if ($('avImg')) $('avImg').src = profile.av || 'av1.png';
-    if ($('homeAvImg')) $('homeAvImg').src = profile.av || 'av1.png';
+    if ($('pAv')) $('pAv').src = safeAv;
+    if ($('avImg')) $('avImg').src = safeAv;
+    if ($('homeAvImg')) $('homeAvImg').src = safeAv;
+    if ($('homeUserName')) $('homeUserName').innerHTML = `${profile.name || 'Player'}${window.getBlueTickBadgeHtml(profile, 'w-3.5 h-3.5')}`;
+    if ($('homeUserLevelVal')) $('homeUserLevelVal').textContent = String(profile.level || 1);
+    if ($('homeUserTier') && $('homeUserTierSep')) {
+      if (profile.premium) {
+        $('homeUserTier').classList.remove('hidden');
+        $('homeUserTierSep').classList.remove('hidden');
+      } else {
+        $('homeUserTier').classList.add('hidden');
+        $('homeUserTierSep').classList.add('hidden');
+      }
+    }
     if ($('homeCoinsVal')) $('homeCoinsVal').textContent = (profile.balance || 0).toLocaleString();
     if ($('setName')) $('setName').innerHTML = `${profile.name || 'Player'}${window.getBlueTickBadgeHtml(profile)}`;
     if ($('setHandle')) $('setHandle').textContent = numId;
-    if ($('setAv')) $('setAv').src = profile.av || 'av1.png';
+    if ($('setAv')) $('setAv').src = safeAv;
     if ($('wBal')) $('wBal').textContent = (profile.balance || 0).toLocaleString();
     if ($('shopCoinsVal')) $('shopCoinsVal').textContent = (profile.balance || 0).toLocaleString();
     if ($('pPopularityVal')) $('pPopularityVal').textContent = profile.popularity || 0;
@@ -1343,6 +1382,10 @@ function boot() {
     }
 
     goTo('sDash');
+    if (!window.__initialHomeTabSet) {
+      window.__initialHomeTabSet = true;
+      switchTab('Home');
+    }
 
     // Welcome popup (mUnderDevPopup) removed per user request:
     // In its place, Weekly Rewards eligibility is checked automatically.
@@ -1425,7 +1468,7 @@ function syncPremiumModalState() {
 window.syncPremiumModalState = syncPremiumModalState;
 
 // Navigation Tab controls
-function switchTab(tabId) {
+function switchTab(tabId, navKey) {
   if (tabId === 'Support') {
     if (typeof window.openSupportDrawer === 'function') {
       window.openSupportDrawer();
@@ -1437,38 +1480,40 @@ function switchTab(tabId) {
       window.listenToVoiceRooms();
     }
   }
+  if (typeof window.closeGuildsModal === 'function') {
+    window.closeGuildsModal();
+  }
   activeMainTab = tabId;
   window.activeMainTab = tabId;
   document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
-  $('t' + tabId).classList.remove('hidden');
-  document.querySelectorAll('.ni').forEach(btn => {
-    const isTarget = btn.dataset.t === tabId;
-    if (isTarget) {
-      btn.classList.add('text-gold');
-      btn.classList.remove('text-t3');
-    } else {
-      btn.classList.remove('text-gold');
-      btn.classList.add('text-t3');
-    }
+  const targetSection = $('t' + tabId);
+  if (targetSection) targetSection.classList.remove('hidden');
 
-    // Special active animation glow for center Events circle button
-    const centerCircle = $('centerEventBtnCircle');
-    if (centerCircle) {
-      if (tabId === 'Tour') {
-        centerCircle.classList.add('ring-4', 'ring-indigo-400/60', 'scale-105');
-        if ($('navEventsText')) {
-          $('navEventsText').classList.add('text-indigo-400');
-          $('navEventsText').classList.remove('text-t3');
-        }
-      } else {
-        centerCircle.classList.remove('ring-4', 'ring-indigo-400/60', 'scale-105');
-        if ($('navEventsText')) {
-          $('navEventsText').classList.remove('text-indigo-400');
-          $('navEventsText').classList.add('text-t3');
-        }
-      }
+  const scrollEl = $('mainScrollContainer');
+  if (scrollEl) scrollEl.scrollTop = 0;
+
+  // Resolve which floating nav item should appear active
+  const resolvedNav = navKey || (tabId === 'Tour' ? 'Tournaments' : (tabId === 'Compete' ? 'Compete' : (['Home', 'Wallet', 'Profile'].includes(tabId) ? tabId : null)));
+  window.activeNavKey = resolvedNav;
+
+  document.querySelectorAll('#axFloatingNav .ni').forEach(btn => {
+    const isTarget = resolvedNav && (btn.dataset.nav === resolvedNav || (!btn.dataset.nav && btn.dataset.t === tabId));
+    if (isTarget) {
+      btn.classList.add('ax-nav-active');
+    } else {
+      btn.classList.remove('ax-nav-active', 'text-gold', 'text-[#A855F7]');
     }
   });
+
+  // Active vs inactive styling for elevated center Compete squircle button
+  const centerCircle = $('centerEventBtnCircle');
+  if (centerCircle) {
+    if (resolvedNav === 'Compete') {
+      centerCircle.className = '-mt-4 w-[62px] sm:w-[66px] h-[56px] rounded-[18px] bg-gradient-to-b from-[#A855F7] via-[#7C3AED] to-[#6D28D9] border border-[#D8B4FE]/75 ring-2 ring-[#A855F7]/60 text-white flex flex-col items-center justify-center gap-1 shadow-[0_8px_28px_rgba(168,85,247,0.78)] group-active:scale-[0.94] transition-all duration-200';
+    } else {
+      centerCircle.className = '-mt-4 w-[62px] sm:w-[66px] h-[56px] rounded-[18px] bg-gradient-to-b from-[#8B5CF6] via-[#7C3AED] to-[#6D28D9] border border-[#A855F7]/60 text-white flex flex-col items-center justify-center gap-1 shadow-[0_6px_22px_rgba(124,58,237,0.58)] group-hover:shadow-[0_8px_26px_rgba(168,85,247,0.75)] group-active:scale-[0.94] transition-all duration-200';
+    }
+  }
 
   if (tabId === 'Chat') {
     loadFriendSystem();
@@ -1479,7 +1524,27 @@ function switchTab(tabId) {
     }
   }
 
+  if (tabId === 'Compete') {
+    if (typeof window.renderCompeteScreen === 'function') {
+      window.renderCompeteScreen();
+    }
+    if (userProfile) {
+      const todayStr = new Date(Date.now() + (5 * 60 * 60 * 1000)).toISOString().split('T')[0];
+      updateDoc(doc(db, 'users', userProfile.uid), {
+        'dailyTasks.visit': true,
+        'dailyTasks.date': todayStr
+      }).catch(e => console.warn(e));
+    }
+  }
+
   if (tabId === 'Tour') {
+    if (resolvedNav === 'Tournaments') {
+      const allBtn = document.querySelector('.fb[data-f="all"]');
+      if (allBtn) {
+        document.querySelectorAll('.fb').forEach(b => b.classList.remove('on', 'bg-gold', 'text-bg'));
+        allBtn.classList.add('on');
+      }
+    }
     if (typeof window.renderTournaments === 'function') {
       window.renderTournaments();
     }
@@ -1508,7 +1573,7 @@ function switchTab(tabId) {
 window.switchTab = switchTab;
 
 document.querySelectorAll('.ni').forEach(btn => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.t));
+  btn.addEventListener('click', () => switchTab(btn.dataset.t, btn.dataset.nav));
 });
 
 function mergeAndRenderTransactions() {
@@ -2324,6 +2389,9 @@ function loadTournamentsList() {
     });
     
     // Listen to user registrations
+    if (typeof window.updateHomeFeaturedChampionship === 'function') {
+      window.updateHomeFeaturedChampionship();
+    }
     const profile = userProfile || guestProfile;
     if (profile && !guestProfile) {
       const qRegs = query(
@@ -2337,12 +2405,15 @@ function loadTournamentsList() {
           userRegs[r.tournamentId] = { id: rd.id, ...r };
         });
         renderTournaments();
+        if (typeof window.renderCompeteScreen === 'function') window.renderCompeteScreen(true);
       }, (err) => {
         console.warn("Registrations listen error:", err);
         renderTournaments();
+        if (typeof window.renderCompeteScreen === 'function') window.renderCompeteScreen(true);
       });
     } else {
       renderTournaments();
+      if (typeof window.renderCompeteScreen === 'function') window.renderCompeteScreen(true);
     }
   }, (err) => {
     console.warn("Tournaments listen error:", err);
@@ -2393,8 +2464,112 @@ function loadTournamentsList() {
       }
     ];
     renderTournaments();
+    if (typeof window.renderCompeteScreen === 'function') {
+      window.renderCompeteScreen(true);
+    }
+    if (typeof window.updateHomeFeaturedChampionship === 'function') {
+      window.updateHomeFeaturedChampionship();
+    }
   });
 }
+
+let homeFeatCountdownTimer = null;
+window.updateHomeFeaturedChampionship = function() {
+  const nameEl = $('homeFeatName');
+  const prizeEl = $('homeFeatPrize');
+  const descEl = $('homeFeatDesc');
+  const statusEl = $('homeFeatStatus');
+  const metaEl = $('homeFeatMeta');
+  const scheduleEl = $('homeFeatSchedule');
+  const countdownEl = $('homeFeatCountdown');
+  if (!nameEl || !Array.isArray(toursData) || toursData.length === 0) return;
+
+  const activeTours = toursData.filter(t => t && t.status !== 'cancelled' && t.status !== 'ended');
+  const pool = activeTours.length > 0 ? activeTours : toursData;
+  const featured = pool.find(t => t.featured)
+    || pool.find(t => t.name && t.name.toLowerCase().includes('champions'))
+    || pool.find(t => t.status === 'live' || t.status === 'ongoing')
+    || pool[0];
+
+  if (!featured) return;
+
+  nameEl.textContent = featured.name || 'ArenaX Champions Cup';
+  if (prizeEl) {
+    prizeEl.textContent = featured.isComingSoon ? 'Coming Soon' : (featured.prize || '50,000 AX');
+  }
+  if (descEl) {
+    const teamInfo = featured.teamType ? `${featured.teamType} tournament` : 'Competitive tournament';
+    descEl.textContent = featured.description || (featured.game ? `${featured.game} — ${teamInfo}. Claim your spot and compete for the prize pool.` : 'Assemble or claim a spot in a 4-Player squad! Compete for championship glory and rewards.');
+  }
+  if (statusEl) {
+    if (featured.isComingSoon) {
+      statusEl.textContent = 'Coming Soon';
+      statusEl.className = 'text-[11px] font-semibold text-[#F5B82E]';
+    } else if (featured.status === 'live' || featured.status === 'ongoing') {
+      statusEl.textContent = '● Live Now';
+      statusEl.className = 'text-[11px] font-bold text-[#A855F7]';
+    } else if (featured.status === 'ended') {
+      statusEl.textContent = 'Completed';
+      statusEl.className = 'text-[11px] font-semibold text-[#A99FB9]';
+    } else {
+      statusEl.textContent = 'Open Registration';
+      statusEl.className = 'text-[11px] font-semibold text-[#A855F7]';
+    }
+  }
+  if (metaEl) {
+    const parts = [];
+    if (featured.teamType) parts.push(featured.teamType);
+    if (featured.registered !== undefined && featured.maxPlayers) {
+      parts.push(`${featured.registered}/${featured.maxPlayers} Slots`);
+    }
+    if (parts.length > 0 && !featured.isComingSoon) {
+      metaEl.textContent = parts.join(' · ');
+      metaEl.classList.remove('hidden');
+    } else {
+      metaEl.classList.add('hidden');
+    }
+  }
+  if (scheduleEl) {
+    const sched = [featured.date, featured.time].filter(Boolean).join(' · ');
+    scheduleEl.textContent = sched || featured.teamType || '4-Player Squad Tournament';
+  }
+
+  if (homeFeatCountdownTimer) {
+    clearInterval(homeFeatCountdownTimer);
+    homeFeatCountdownTimer = null;
+  }
+  if (countdownEl) {
+    let targetMs = null;
+    if (featured.startsAt) {
+      targetMs = featured.startsAt.seconds ? featured.startsAt.seconds * 1000 : new Date(featured.startsAt).getTime();
+    } else if (featured.date && featured.date !== 'Live Now' && featured.date !== 'TBA') {
+      const cleanedTime = featured.time ? String(featured.time).replace(/\s+(PKT|UTC|EST|IST)$/i, '') : '';
+      const parsed = Date.parse(`${featured.date} ${cleanedTime}`.trim());
+      if (!isNaN(parsed)) targetMs = parsed;
+    }
+
+    if (targetMs && !isNaN(targetMs) && targetMs > Date.now() && featured.status === 'upcoming' && !featured.isComingSoon) {
+      const tick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          countdownEl.classList.add('hidden');
+          clearInterval(homeFeatCountdownTimer);
+          homeFeatCountdownTimer = null;
+          return;
+        }
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        countdownEl.textContent = days > 0 ? `Starts in ${days}d ${hrs}h` : `Starts in ${hrs}h ${mins}m`;
+        countdownEl.classList.remove('hidden');
+      };
+      tick();
+      homeFeatCountdownTimer = setInterval(tick, 60000);
+    } else {
+      countdownEl.classList.add('hidden');
+    }
+  }
+};
 
 function getLiveTrackerWidgetHTML(t) {
   if (t.status !== 'live') return '';
@@ -2803,6 +2978,945 @@ function renderTournaments() {
     listEl.appendChild(card);
   });
 }
+
+// ── COMPETE SCREEN (REFERENCE-FAITHFUL TOURNAMENT HUB & BRACKET) ──
+let activeCompeteTourId = null;
+let activeCompeteStageTab = null; // 'overview' | 'groups' | 'finals'
+const competeExtraCache = {};
+
+function escCompete(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getCompeteTournaments() {
+  return (toursData || []).filter(t => {
+    if (!t || !t.id) return false;
+    if (String(t.id).startsWith('demo_')) return false;
+    if (t.id === 'demo1' || t.id === 'demo2') return false;
+    if (t.teamType === 'Team War') return false;
+    if (t.status === 'cancelled') return false;
+    return true;
+  });
+}
+
+function getCompeteGameIcon(game) {
+  const g = String(game || '').toLowerCase();
+  if (g.includes('football') || g.includes('fifa') || g.includes('fc 24') || g.includes('soccer')) return 'fa-futbol';
+  if (g.includes('valorant') || g.includes('shooter') || g.includes('cod') || g.includes('pubg') || g.includes('free fire')) return 'fa-crosshairs';
+  if (g.includes('rp') || g.includes('gta') || g.includes('grand')) return 'fa-shield-halved';
+  return 'fa-gamepad';
+}
+
+function extractCompeteBracketRounds(tour, extraMatches) {
+  const rawFinal = tour.finalStage || tour.bracket || tour.brackets || null;
+  const rounds = [];
+
+  const normalizeTeam = (raw, fallbackSeed) => {
+    if (!raw) return { name: 'TBD', seed: fallbackSeed ?? '-', logo: '', score: null, isWinner: false };
+    if (typeof raw === 'string') return { name: raw, seed: fallbackSeed ?? '-', logo: '', score: null, isWinner: false };
+    return {
+      id: raw.id || raw.teamId || '',
+      name: raw.name || raw.teamName || raw.playerName || 'TBD',
+      seed: raw.seed ?? raw.rank ?? fallbackSeed ?? '-',
+      logo: raw.logo || raw.avatar || raw.teamLogo || '',
+      score: raw.score !== undefined && raw.score !== null && raw.score !== '' ? raw.score : null,
+      isWinner: Boolean(raw.isWinner || raw.winner)
+    };
+  };
+
+  const normalizeMatch = (m) => {
+    const t1 = normalizeTeam(m.teamA || m.team1 || m.home || m.a || (m.teams && m.teams[0]), m.seedA ?? m.seed1);
+    const t2 = normalizeTeam(m.teamB || m.team2 || m.away || m.b || (m.teams && m.teams[1]), m.seedB ?? m.seed2);
+    if (m.scoreA !== undefined && m.scoreA !== null && m.scoreA !== '') t1.score = m.scoreA;
+    if (m.score1 !== undefined && m.score1 !== null && m.score1 !== '') t1.score = m.score1;
+    if (m.scoreB !== undefined && m.scoreB !== null && m.scoreB !== '') t2.score = m.scoreB;
+    if (m.score2 !== undefined && m.score2 !== null && m.score2 !== '') t2.score = m.score2;
+    if (m.winner === 'A' || m.winner === 'teamA' || m.winner === 1 || (m.winnerId && m.winnerId === t1.id)) t1.isWinner = true;
+    if (m.winner === 'B' || m.winner === 'teamB' || m.winner === 2 || (m.winnerId && m.winnerId === t2.id)) t2.isWinner = true;
+
+    const n1 = Number(t1.score);
+    const n2 = Number(t2.score);
+    if (!t1.isWinner && !t2.isWinner && t1.score !== null && t2.score !== null && !Number.isNaN(n1) && !Number.isNaN(n2)) {
+      if (n1 > n2) t1.isWinner = true;
+      else if (n2 > n1) t2.isWinner = true;
+    }
+    return { teamA: t1, teamB: t2, status: m.status || '' };
+  };
+
+  if (Array.isArray(tour.rounds) && tour.rounds.length > 0) {
+    tour.rounds.forEach((r, idx) => {
+      const ms = Array.isArray(r.matches) ? r.matches.map(normalizeMatch) : [];
+      if (ms.length > 0) rounds.push({ title: r.title || r.name || `Round ${idx + 1}`, matches: ms });
+    });
+  } else if (rawFinal) {
+    if (Array.isArray(rawFinal)) {
+      if (rawFinal.length > 0 && Array.isArray(rawFinal[0]?.matches)) {
+        rawFinal.forEach((r, idx) => {
+          const ms = (r.matches || []).map(normalizeMatch);
+          if (ms.length > 0) rounds.push({ title: r.title || r.name || `Round ${idx + 1}`, matches: ms });
+        });
+      } else if (rawFinal.length > 0) {
+        rounds.push({ title: 'Final Stage', matches: rawFinal.map(normalizeMatch) });
+      }
+    } else if (Array.isArray(rawFinal.rounds) && rawFinal.rounds.length > 0) {
+      rawFinal.rounds.forEach((r, idx) => {
+        const ms = (r.matches || []).map(normalizeMatch);
+        if (ms.length > 0) rounds.push({ title: r.title || r.name || `Round ${idx + 1}`, matches: ms });
+      });
+    } else if (Array.isArray(rawFinal.matches) && rawFinal.matches.length > 0) {
+      rounds.push({ title: rawFinal.title || 'Final Stage', matches: rawFinal.matches.map(normalizeMatch) });
+    } else {
+      const stageKeys = [
+        ['roundOf16', 'Round of 16'],
+        ['quarterfinals', 'Quarterfinals'],
+        ['semifinals', 'Semifinals'],
+        ['final', 'Grand Final'],
+        ['finals', 'Grand Final']
+      ];
+      stageKeys.forEach(([k, label]) => {
+        if (Array.isArray(rawFinal[k]) && rawFinal[k].length > 0) {
+          rounds.push({ title: label, matches: rawFinal[k].map(normalizeMatch) });
+        }
+      });
+    }
+  }
+
+  const combinedExtra = [
+    ...(Array.isArray(tour.matches) ? tour.matches : []),
+    ...(Array.isArray(extraMatches) ? extraMatches : [])
+  ];
+  if (rounds.length === 0 && combinedExtra.length > 0) {
+    const grouped = new Map();
+    combinedExtra.forEach(m => {
+      if (String(m.stage || '').toLowerCase() === 'group') return;
+      const rTitle = m.roundName || m.round || 'Final Stage';
+      if (!grouped.has(rTitle)) grouped.set(rTitle, []);
+      grouped.get(rTitle).push(normalizeMatch(m));
+    });
+    grouped.forEach((ms, title) => {
+      if (ms.length > 0) rounds.push({ title, matches: ms });
+    });
+  }
+
+  return rounds;
+}
+
+function renderCompeteTeamAvatar(logo, name) {
+  const safeName = escCompete(name || 'TBD');
+  const initials = escCompete((name || '?').trim().slice(0, 2).toUpperCase());
+  if (logo) {
+    return `
+      <div class="w-6 h-6 rounded-full bg-[#171026] border border-[#373047] overflow-hidden flex items-center justify-center shrink-0">
+        <img src="${escCompete(logo)}" alt="${safeName}" class="w-full h-full object-cover" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" />
+        <span class="hidden text-[9px] font-bold text-[#A855F7]">${initials}</span>
+      </div>`;
+  }
+  return `
+    <div class="w-6 h-6 rounded-full bg-[#241B3B] border border-[#373047] flex items-center justify-center text-[9px] font-bold text-[#A855F7] shrink-0">
+      ${initials}
+    </div>`;
+}
+
+function renderCompeteMatchCard(match) {
+  const { teamA, teamB } = match;
+  const rowHtml = (t, hasBottomBorder) => {
+    const scoreDisplay = t.score !== null && t.score !== undefined ? escCompete(t.score) : '–';
+    const scoreCls = t.isWinner
+      ? 'bg-[#7C3AED] text-white shadow-[inset_0_0_12px_rgba(168,85,247,0.45)]'
+      : 'bg-[#120D20] text-[#E2DCF0]';
+    const nameCls = t.isWinner ? 'text-white font-semibold' : 'text-[#D0C8E0] font-medium';
+    return `
+      <div class="flex items-stretch min-h-[42px] ${hasBottomBorder ? 'border-b border-[#373047]/80' : ''}">
+        <div class="w-8 shrink-0 flex items-center justify-center text-[11px] font-semibold text-[#898397] border-r border-[#373047]/70 tabular-nums">
+          ${escCompete(t.seed ?? '-')}
+        </div>
+        <div class="flex-1 min-w-0 px-3 py-2 flex items-center gap-2.5">
+          ${renderCompeteTeamAvatar(t.logo, t.name)}
+          <span class="text-[13px] ${nameCls} truncate">${escCompete(t.name)}</span>
+        </div>
+        <div class="w-11 shrink-0 flex items-center justify-center text-sm font-bold tabular-nums border-l border-[#373047]/70 ${scoreCls}">
+          ${scoreDisplay}
+        </div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="rounded-[18px] bg-[#171326] border border-[#373047] overflow-hidden shadow-[0_6px_18px_rgba(9,8,18,0.45)]">
+      ${rowHtml(teamA, true)}
+      ${rowHtml(teamB, false)}
+    </div>
+  `;
+}
+
+function renderCompeteFinalBracket(rounds) {
+  if (!rounds || rounds.length === 0) {
+    return `
+      <div class="rounded-[20px] bg-[#171326] border border-[#373047] px-5 py-10 text-center space-y-2.5">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#171026] border border-[#373047] flex items-center justify-center text-[#A855F7] text-lg">
+          <i class="fas fa-sitemap"></i>
+        </div>
+        <p class="text-sm font-semibold text-white">Bracket Not Published Yet</p>
+        <p class="text-xs text-[#898397] max-w-xs mx-auto leading-relaxed">
+          Matchups and scores will appear here automatically once tournament brackets begin.
+        </p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="space-y-6 pb-4">
+      ${rounds.map((round) => {
+        const ms = round.matches || [];
+        const pairs = [];
+        for (let i = 0; i < ms.length; i += 2) {
+          pairs.push(ms.slice(i, i + 2));
+        }
+        return `
+          <div class="space-y-3">
+            ${rounds.length > 1 ? `
+              <div class="flex items-center justify-between px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#A855F7]">${escCompete(round.title)}</span>
+                <span class="text-[11px] font-medium text-[#898397] tabular-nums">${ms.length} ${ms.length === 1 ? 'Match' : 'Matches'}</span>
+              </div>
+            ` : ''}
+            <div class="space-y-4">
+              ${pairs.map((pair) => {
+                if (pair.length === 2) {
+                  return `
+                    <div class="flex items-stretch">
+                      <div class="flex-1 min-w-0 space-y-3">
+                        ${renderCompeteMatchCard(pair[0])}
+                        ${renderCompeteMatchCard(pair[1])}
+                      </div>
+                      <div class="w-5 shrink-0 flex items-center" aria-hidden="true">
+                        <svg class="w-full h-[96px]" viewBox="0 0 20 96" preserveAspectRatio="none" fill="none">
+                          <path d="M0 18 H10 V78 H0 M10 48 H20" stroke="#373047" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="w-full">
+                    ${renderCompeteMatchCard(pair[0])}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderCompeteGroupStage(tour, extraData) {
+  const rawGroups = tour.groupStage?.groups || tour.groups || (Array.isArray(tour.groupStage) ? tour.groupStage : null);
+  const lbEntries = extraData?.leaderboards || [];
+
+  if (Array.isArray(rawGroups) && rawGroups.length > 0) {
+    return `
+      <div class="space-y-4 pb-4">
+        ${rawGroups.map((g, gIdx) => {
+          const rows = Array.isArray(g.standings) ? g.standings : (Array.isArray(g.teams) ? g.teams : []);
+          const matches = Array.isArray(g.matches) ? g.matches : [];
+          return `
+            <div class="rounded-[20px] bg-[#171326] border border-[#373047] overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#373047]/80 flex items-center justify-between bg-[#171026]/80">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">${escCompete(g.name || `Group ${String.fromCharCode(65 + gIdx)}`)}</span>
+                <span class="text-[11px] font-medium text-[#898397] tabular-nums">${rows.length} Teams</span>
+              </div>
+              ${rows.length > 0 ? `
+                <div class="divide-y divide-[#373047]/60">
+                  ${rows.map((r, rIdx) => {
+                    const name = r.name || r.teamName || r.playerName || 'Team';
+                    const pts = r.points ?? r.score ?? r.pts ?? '-';
+                    const w = r.wins ?? r.w;
+                    const l = r.losses ?? r.l;
+                    const wl = (w !== undefined && l !== undefined) ? `${w}W-${l}L` : '';
+                    return `
+                      <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-5 text-[11px] font-bold tabular-nums ${rIdx < 2 ? 'text-[#A855F7]' : 'text-[#898397]'}">${escCompete(r.rank ?? (rIdx + 1))}</span>
+                          ${renderCompeteTeamAvatar(r.logo || r.avatar, name)}
+                          <span class="text-[13px] font-semibold text-white truncate">${escCompete(name)}</span>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 tabular-nums">
+                          ${wl ? `<span class="text-[11px] text-[#898397]">${escCompete(wl)}</span>` : ''}
+                          <span class="px-2 py-0.5 rounded-md bg-[#120D20] border border-[#373047] text-xs font-bold text-white">${escCompete(pts)}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+              ${matches.length > 0 ? `
+                <div class="p-3 border-t border-[#373047]/70 space-y-2.5 bg-[#090812]/40">
+                  ${matches.map(m => renderCompeteMatchCard({
+                    teamA: { name: m.teamA?.name || m.team1 || 'TBD', seed: m.teamA?.seed || '-', logo: m.teamA?.logo || '', score: m.scoreA ?? m.teamA?.score ?? null, isWinner: Number(m.scoreA) > Number(m.scoreB) },
+                    teamB: { name: m.teamB?.name || m.team2 || 'TBD', seed: m.teamB?.seed || '-', logo: m.teamB?.logo || '', score: m.scoreB ?? m.teamB?.score ?? null, isWinner: Number(m.scoreB) > Number(m.scoreA) }
+                  })).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  if (lbEntries.length > 0) {
+    return `
+      <div class="rounded-[20px] bg-[#171326] border border-[#373047] overflow-hidden mb-4">
+        <div class="px-4 py-3 border-b border-[#373047]/80 flex items-center justify-between bg-[#171026]/80">
+          <span class="text-xs font-bold uppercase tracking-wider text-white">Standings</span>
+          <span class="text-[11px] text-[#898397] tabular-nums">${lbEntries.length} Entrants</span>
+        </div>
+        <div class="divide-y divide-[#373047]/60">
+          ${lbEntries.map((e, idx) => `
+            <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-5 text-[11px] font-bold tabular-nums ${idx === 0 ? 'text-[#F5B82E]' : idx < 3 ? 'text-[#A855F7]' : 'text-[#898397]'}">${escCompete(e.rank ?? (idx + 1))}</span>
+                ${renderCompeteTeamAvatar(e.avatar, e.playerName || 'Player')}
+                <span class="text-[13px] font-semibold text-white truncate">${escCompete(e.playerName || 'Player')}</span>
+              </div>
+              <span class="text-xs font-bold text-[#A855F7] tabular-nums shrink-0">${escCompete(e.score || '-')}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="rounded-[20px] bg-[#171326] border border-[#373047] px-5 py-10 text-center space-y-2.5">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#171026] border border-[#373047] flex items-center justify-center text-[#A855F7] text-lg">
+        <i class="fas fa-layer-group"></i>
+      </div>
+      <p class="text-sm font-semibold text-white">Group Stage Not Started</p>
+      <p class="text-xs text-[#898397] max-w-xs mx-auto leading-relaxed">
+        Group tables and match fixtures will show here once published.
+      </p>
+    </div>
+  `;
+}
+
+function renderCompeteOverview(tour, extraData) {
+  const reg = userRegs[tour.id];
+  const approvedRegs = extraData?.approvedRegs || [];
+  const isBlueTickFree = typeof window.isBlueTickSelectTournament === 'function' ? window.isBlueTickSelectTournament(tour, 0) : false;
+  const isUserBlueEligible = typeof window.isUserOrTeamBlueTickEligible === 'function' ? window.isUserOrTeamBlueTickEligible(userProfile) : false;
+  const entryText = tour.isComingSoon
+    ? 'Coming Soon'
+    : (isBlueTickFree && isUserBlueEligible ? 'FREE (Blue Tick)' : (tour.entryFee || 'Free'));
+  const schedText = [tour.schedule, tour.date, tour.time].filter(Boolean).join(' · ') || 'TBA';
+
+  let actionBtnHtml = '';
+  if (tour.isComingSoon) {
+    actionBtnHtml = `
+      <button type="button" id="bCompeteComingSoon" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#171026] border border-[#373047] text-[#898397] text-xs font-bold cursor-pointer">
+        Coming Soon
+      </button>`;
+  } else if (tour.status === 'ended' || tour.status === 'completed') {
+    actionBtnHtml = `
+      <button type="button" id="bCompeteResults" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#8B5CF6] text-white text-xs font-bold shadow-[0_6px_20px_rgba(124,58,237,0.38)] transition cursor-pointer">
+        View Results
+      </button>`;
+  } else if (reg && reg.status === 'approved') {
+    actionBtnHtml = `
+      <button type="button" id="bCompeteSlots" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
+        Registered ✓ · View Slots
+      </button>`;
+  } else {
+    actionBtnHtml = `
+      <button type="button" id="bCompeteJoin" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#8B5CF6] text-white text-xs font-bold shadow-[0_6px_20px_rgba(124,58,237,0.42)] active:scale-[0.98] transition cursor-pointer">
+        Join Tournament
+      </button>
+      <button type="button" id="bCompeteSlots" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#171026] hover:bg-[#211838] border border-[#373047] text-white text-xs font-semibold transition cursor-pointer">
+        Slots
+      </button>`;
+  }
+
+  return `
+    <div class="space-y-3.5 pb-4">
+      <div class="rounded-[20px] bg-[#171326] border border-[#373047] p-4 space-y-3.5">
+        <div class="grid grid-cols-3 gap-2 text-center bg-[#090812]/65 border border-[#373047]/70 rounded-2xl p-3">
+          <div>
+            <div class="text-[10px] font-medium text-[#898397]">Prize Pool</div>
+            <div class="text-sm font-extrabold text-[#F5B82E] mt-0.5 tabular-nums truncate">${escCompete(tour.isComingSoon ? 'TBA' : (tour.prize || 'TBD'))}</div>
+          </div>
+          <div class="border-x border-[#373047]/70 px-1">
+            <div class="text-[10px] font-medium text-[#898397]">Slots</div>
+            <div class="text-sm font-extrabold text-white mt-0.5 tabular-nums">${escCompete(`${tour.registered || approvedRegs.length || 0}/${tour.maxPlayers || 32}`)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-medium text-[#898397]">Entry Fee</div>
+            <div class="text-sm font-extrabold text-[#A855F7] mt-0.5 truncate">${escCompete(entryText)}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs text-[#D4CEE0]">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[#898397]">Schedule</span>
+            <span class="font-semibold text-white text-right">${escCompete(schedText)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[#898397]">Mode</span>
+            <span class="font-semibold text-white text-right">${escCompete(tour.teamType || tour.mode || 'Standard')}</span>
+          </div>
+          ${tour.map ? `
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[#898397]">Map</span>
+              <span class="font-semibold text-white text-right">${escCompete(tour.map)}</span>
+            </div>` : ''}
+          ${tour.perKill ? `
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[#898397]">Per Kill</span>
+              <span class="font-semibold text-[#F5B82E] text-right">${escCompete(tour.perKill)}</span>
+            </div>` : ''}
+        </div>
+
+        ${tour.description ? `<p class="text-xs text-[#898397] leading-relaxed border-t border-[#373047]/60 pt-3">${escCompete(tour.description)}</p>` : ''}
+
+        ${tour.liveMessage ? `
+          <div class="rounded-xl bg-[#171026] border border-[#A855F7]/35 px-3 py-2.5 text-xs text-[#E2DCF0] leading-relaxed">
+            <span class="font-bold text-[#A855F7] block text-[10px] uppercase tracking-wider mb-0.5">Tournament Notice</span>
+            ${escCompete(tour.liveMessage)}
+          </div>
+        ` : ''}
+
+        ${tour.status === 'live' && tour.youtubeLink ? `
+          <a href="${escCompete(tour.youtubeLink)}" target="_blank" rel="noopener noreferrer" class="w-full min-h-[44px] rounded-xl bg-red hover:bg-[#cc3540] text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i class="fab fa-youtube text-sm"></i> Watch Live Stream
+          </a>
+        ` : ''}
+
+        <div class="flex items-center gap-2.5 pt-1">
+          ${actionBtnHtml}
+        </div>
+      </div>
+
+      ${approvedRegs.length > 0 ? `
+        <div class="rounded-[20px] bg-[#171326] border border-[#373047] overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#373047]/80 flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Participating Teams</span>
+            <span class="text-[11px] text-[#898397] tabular-nums">${approvedRegs.length} Verified</span>
+          </div>
+          <div class="divide-y divide-[#373047]/60">
+            ${approvedRegs.slice(0, 12).map((p, idx) => `
+              <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-5 text-[11px] font-semibold text-[#898397] tabular-nums">${idx + 1}</span>
+                  ${renderCompeteTeamAvatar(p.avatar, p.name)}
+                  <span class="text-[13px] font-semibold text-white truncate">${escCompete(p.name)}</span>
+                </div>
+                <span class="text-[11px] font-medium text-[#A855F7] shrink-0">Verified</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+async function fetchCompeteExtraData(tour) {
+  if (!tour || !tour.id) return;
+  const cached = competeExtraCache[tour.id];
+  if (cached && cached.loading) return;
+  if (cached && (Date.now() - cached.fetchedAt) < 15000) return;
+
+  competeExtraCache[tour.id] = { loading: true, fetchedAt: Date.now(), approvedRegs: cached?.approvedRegs || [], leaderboards: cached?.leaderboards || [], matches: cached?.matches || [] };
+
+  try {
+    const [regSnap, lbSnap, matchSnap] = await Promise.all([
+      getDocs(query(collection(db, 'tournament_registrations'), where('tournamentId', '==', tour.id), where('status', '==', 'approved'))),
+      getDocs(query(collection(db, 'leaderboards'), where('tournamentId', '==', tour.id))).catch(() => ({ empty: true, docs: [] })),
+      getDocs(collection(db, 'tournaments', tour.id, 'matches')).catch(() => ({ empty: true, docs: [] }))
+    ]);
+
+    const approvedRegs = [];
+    const uidLookups = [];
+    regSnap.forEach(d => {
+      const r = d.data();
+      const entry = {
+        id: d.id,
+        userId: r.userId || '',
+        name: r.teamName || r.gameName || r.userName || 'Player',
+        avatar: r.teamLogo || r.avatar || ''
+      };
+      approvedRegs.push(entry);
+      if (!entry.avatar && entry.userId && uidLookups.length < 8) {
+        uidLookups.push(
+          getDoc(doc(db, 'users', entry.userId)).then(uSnap => {
+            if (uSnap.exists() && uSnap.data().av) entry.avatar = uSnap.data().av;
+          }).catch(() => {})
+        );
+      }
+    });
+    if (uidLookups.length > 0) await Promise.all(uidLookups);
+
+    const leaderboards = [];
+    if (!lbSnap.empty) {
+      lbSnap.forEach(d => leaderboards.push({ id: d.id, ...d.data() }));
+      leaderboards.sort((a, b) => Number(a.rank || 999) - Number(b.rank || 999));
+    }
+
+    const matches = [];
+    if (!matchSnap.empty) {
+      matchSnap.forEach(d => matches.push({ id: d.id, ...d.data() }));
+    }
+
+    competeExtraCache[tour.id] = {
+      loading: false,
+      fetchedAt: Date.now(),
+      approvedRegs,
+      leaderboards,
+      matches
+    };
+
+    if (activeMainTab === 'Compete' && activeCompeteTourId === tour.id) {
+      window.renderCompeteScreen(false);
+    }
+  } catch (err) {
+    console.warn('Compete extra data load error:', err);
+    competeExtraCache[tour.id] = { loading: false, fetchedAt: Date.now(), approvedRegs: [], leaderboards: [], matches: [] };
+  }
+}
+
+let competeRefreshing = false;
+
+function renderCompeteBannerHtml(altText, showComingSoon) {
+  return `
+    <!-- 1. TOP TOURNAMENT BANNER (public/compete.png - sharp square corners, zero tournament text inside) -->
+    <div class="relative w-full rounded-none overflow-hidden">
+      <img
+        id="competeBannerImg"
+        src="/compete.png"
+        alt="${escCompete(altText || 'ArenaX Tournament Banner')}"
+        class="w-full h-auto block rounded-none"
+        onerror="if(!this.dataset.t1){this.dataset.t1='1';this.src='./compete.png';}else if(!this.dataset.t2){this.dataset.t2='1';this.src='public/compete.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}"
+      />
+      <div class="hidden w-full py-16 px-5 bg-gradient-to-br from-[#171026] via-[#1E1438] to-[#090812] flex flex-col items-center justify-center text-center gap-2 rounded-none">
+        <i class="fas fa-trophy text-2xl text-[#A855F7]"></i>
+      </div>
+      <!-- Subtle dark purple gradient fading bottom of banner smoothly into content below -->
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: linear-gradient(180deg, rgba(9,8,18,0.22) 0%, rgba(19,12,34,0.34) 45%, rgba(17,12,31,0.88) 82%, rgba(17,12,31,1) 100%);"
+        aria-hidden="true"
+      ></div>
+      ${showComingSoon ? `
+        <!-- COMING SOON heading positioned elegantly over the banner -->
+        <div class="pointer-events-none select-none absolute inset-0 z-10 flex items-center justify-center px-6 pb-2" style="background: radial-gradient(ellipse at center, rgba(17,12,31,0.58) 0%, rgba(17,12,31,0) 68%);">
+          <h1
+            class="font-display text-[26px] sm:text-[30px] font-black uppercase tracking-[0.22em] text-white text-center leading-none"
+            style="text-shadow: 0 2px 14px rgba(9,8,18,0.92), 0 0 24px rgba(168,85,247,0.8), 0 0 48px rgba(124,58,237,0.55);"
+          >COMING SOON</h1>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderCompeteTabsHtml(activeTab) {
+  return `
+    <!-- STAGE NAVIGATION TABS -->
+    <div class="relative z-10 grid grid-cols-3 border-b border-[#373047]/70 px-2 bg-[#110C1F]/90">
+      <button type="button" data-compete-tab="overview" class="ax-compete-tab ${activeTab === 'overview' ? 'is-active' : ''} relative min-h-[44px] flex items-center justify-center text-[13px] font-semibold cursor-pointer whitespace-nowrap">
+        Overview
+        <span class="ax-compete-underline absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-[2.5px] rounded-full bg-[#A855F7] shadow-[0_0_12px_rgba(168,85,247,0.95)]" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-compete-tab="groups" class="ax-compete-tab ${activeTab === 'groups' ? 'is-active' : ''} relative min-h-[44px] flex items-center justify-center text-[13px] font-semibold cursor-pointer whitespace-nowrap">
+        Group Stage
+        <span class="ax-compete-underline absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-[2.5px] rounded-full bg-[#A855F7] shadow-[0_0_12px_rgba(168,85,247,0.95)]" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-compete-tab="finals" class="ax-compete-tab ${activeTab === 'finals' ? 'is-active' : ''} relative min-h-[44px] flex items-center justify-center text-[13px] font-semibold cursor-pointer whitespace-nowrap">
+        Final Stage
+        <span class="ax-compete-underline absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-[2.5px] rounded-full bg-[#A855F7] shadow-[0_0_12px_rgba(168,85,247,0.95)]" aria-hidden="true"></span>
+      </button>
+    </div>
+  `;
+}
+
+window.refreshCompeteTournaments = async function() {
+  if (competeRefreshing) return;
+  competeRefreshing = true;
+
+  const btn = $('bCompeteRefresh');
+  const icon = $('bCompeteRefreshIcon');
+  if (btn) btn.disabled = true;
+  if (icon) icon.classList.add('animate-spin');
+
+  const minWait = new Promise(resolve => setTimeout(resolve, 450));
+  try {
+    const snap = await getDocs(query(collection(db, 'tournaments')));
+    const freshTours = [];
+    snap.forEach(d => freshTours.push({ id: d.id, ...d.data() }));
+    freshTours.sort((a, b) => {
+      const timeA = a.createdAt?.seconds || a.createdAt || 0;
+      const timeB = b.createdAt?.seconds || b.createdAt || 0;
+      return timeB - timeA;
+    });
+    freshTours.forEach(t => {
+      if (t.name && (t.name.toLowerCase().includes('champions') || t.name.toLowerCase().includes('soccer') || t.name.toLowerCase().includes('football'))) {
+        t.accentTheme = 'soccer';
+      }
+    });
+    toursData = freshTours;
+    Object.keys(competeExtraCache).forEach(k => delete competeExtraCache[k]);
+
+    const profile = userProfile || guestProfile;
+    if (profile && !guestProfile) {
+      try {
+        const regSnap = await getDocs(query(collection(db, 'tournament_registrations'), where('userId', '==', profile.uid)));
+        userRegs = {};
+        regSnap.forEach(rd => {
+          const r = rd.data();
+          userRegs[r.tournamentId] = { id: rd.id, ...r };
+        });
+      } catch (_) {}
+    }
+
+    await minWait;
+    if (typeof window.updateHomeFeaturedChampionship === 'function') {
+      window.updateHomeFeaturedChampionship();
+    }
+    if (typeof renderTournaments === 'function') {
+      renderTournaments();
+    }
+  } catch (err) {
+    console.warn('Compete refresh failed:', err);
+    await minWait;
+  } finally {
+    competeRefreshing = false;
+    window.renderCompeteScreen(true);
+  }
+};
+
+window.renderCompeteScreen = function(forceRefreshExtra) {
+  const root = $('competeRoot');
+  if (!root) return;
+
+  const list = getCompeteTournaments();
+  if (list.length === 0) {
+    activeCompeteTourId = null;
+    const emptyStageTab = activeCompeteStageTab || 'finals';
+    root.innerHTML = `
+      <div class="-mx-4 -mt-4 sm:mx-0 sm:-mt-6 bg-gradient-to-b from-[#171026] via-[#0F0A1B] to-[#090812]">
+        ${renderCompeteBannerHtml('Coming Soon', true)}
+        ${renderCompeteTabsHtml(emptyStageTab)}
+
+        <!-- 2. EMPTY TOURNAMENT STATE -->
+        <div class="relative flex flex-col items-center justify-center text-center px-6 pt-6 pb-10 sm:py-10 overflow-hidden">
+          <!-- Atmospheric diagonal purple light streaks & center nebula glow -->
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: radial-gradient(circle at 50% 34%, rgba(124,58,237,0.22) 0%, rgba(168,85,247,0.08) 38%, rgba(9,8,18,0) 70%);"
+            aria-hidden="true"
+          ></div>
+          <div class="pointer-events-none absolute top-7 left-7 w-20 h-[2px] -rotate-[38deg] bg-gradient-to-r from-transparent via-[#A855F7]/50 to-transparent rounded-full" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute bottom-16 right-6 w-24 h-[2px] -rotate-[38deg] bg-gradient-to-r from-transparent via-[#7C3AED]/45 to-transparent rounded-full" aria-hidden="true"></div>
+
+          <!-- Glowing Purple Trophy + Animated Orbital Rings + Floating Particles -->
+          <div class="relative w-64 h-44 flex items-center justify-center select-none" aria-hidden="true">
+            <!-- Concentric halo rings -->
+            <div class="absolute w-36 h-36 rounded-full border border-[#A855F7]/15 bg-[#7C3AED]/[0.05]"></div>
+            <div class="absolute w-24 h-24 rounded-full border border-[#C084FC]/20 bg-[#A855F7]/10 blur-[1px]"></div>
+
+            <!-- Tilted Orbital Rings -->
+            <svg class="ax-compete-orbit-ring absolute w-60 h-28 overflow-visible" viewBox="0 0 240 110" fill="none">
+              <defs>
+                <linearGradient id="axOrbitGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.15"/>
+                  <stop offset="35%" stop-color="#A855F7" stop-opacity="0.75"/>
+                  <stop offset="65%" stop-color="#E9D5FF" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.2"/>
+                </linearGradient>
+                <filter id="axOrbitGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <ellipse cx="120" cy="55" rx="104" ry="26" stroke="url(#axOrbitGrad)" stroke-width="1.8" filter="url(#axOrbitGlow)"/>
+              <ellipse cx="120" cy="55" rx="88" ry="20" stroke="#A855F7" stroke-opacity="0.25" stroke-width="1"/>
+              <circle cx="206" cy="39" r="3" fill="#E9D5FF" filter="url(#axOrbitGlow)"/>
+              <circle cx="32" cy="70" r="2" fill="#A855F7" filter="url(#axOrbitGlow)"/>
+            </svg>
+
+            <!-- Subtle rotating orbital sparkle ring -->
+            <div class="ax-compete-orbit-spin absolute w-36 h-36 pointer-events-none">
+              <span class="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#E9D5FF] shadow-[0_0_10px_#A855F7]"></span>
+              <span class="absolute bottom-2 right-2 w-1 h-1 rounded-full bg-[#A855F7] shadow-[0_0_8px_#7C3AED]"></span>
+            </div>
+
+            <!-- Floating Purple Particles -->
+            <span class="ax-compete-particle absolute top-6 left-10 w-1.5 h-1.5 rounded-full bg-[#C084FC] shadow-[0_0_8px_#A855F7]" style="animation-delay:0s;"></span>
+            <span class="ax-compete-particle absolute top-8 right-12 w-1 h-1 rounded-full bg-[#A855F7] shadow-[0_0_8px_#7C3AED]" style="animation-delay:1.1s;"></span>
+            <span class="ax-compete-particle absolute bottom-6 left-14 w-1 h-1 rounded-full bg-[#E9D5FF] shadow-[0_0_8px_#A855F7]" style="animation-delay:1.9s;"></span>
+            <span class="ax-compete-particle absolute bottom-8 right-10 w-1.5 h-1.5 rounded-full bg-[#9333EA] shadow-[0_0_10px_#A855F7]" style="animation-delay:0.6s;"></span>
+            <span class="ax-compete-particle absolute top-14 right-6 w-1 h-1 rounded-full bg-[#D8B4FE] shadow-[0_0_6px_#A855F7]" style="animation-delay:2.5s;"></span>
+
+            <!-- Glowing Purple Trophy SVG -->
+            <svg class="ax-compete-trophy-float relative z-10 w-[76px] h-[76px]" viewBox="0 0 80 80" fill="none" style="filter: drop-shadow(0 0 20px rgba(168,85,247,0.65));">
+              <defs>
+                <linearGradient id="axTrophyBody" x1="20" y1="12" x2="60" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E9D5FF"/>
+                  <stop offset="38%" stop-color="#C084FC"/>
+                  <stop offset="72%" stop-color="#8B5CF6"/>
+                  <stop offset="100%" stop-color="#6D28D9"/>
+                </linearGradient>
+                <linearGradient id="axTrophyRim" x1="22" y1="14" x2="58" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F5F3FF"/>
+                  <stop offset="100%" stop-color="#A855F7"/>
+                </linearGradient>
+              </defs>
+              <!-- Left & Right Handles -->
+              <path d="M24 22H16C13.8 22 12 23.8 12 26V29C12 34.5 16.2 39 21.8 39.4L25 39.6" stroke="url(#axTrophyBody)" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M56 22H64C66.2 22 68 23.8 68 26V29C68 34.5 63.8 39 58.2 39.4L55 39.6" stroke="url(#axTrophyBody)" stroke-width="3.6" stroke-linecap="round"/>
+              <!-- Trophy Cup -->
+              <path d="M23 16H57V31C57 41.2 49.4 49 40 49C30.6 49 23 41.2 23 31V16Z" fill="url(#axTrophyBody)"/>
+              <!-- Top Rim -->
+              <rect x="21" y="13.5" width="38" height="4.5" rx="2.25" fill="url(#axTrophyRim)"/>
+              <!-- Cup Gloss Highlight -->
+              <path d="M30 21C30 21 30 33 34 39.5" stroke="#F5F3FF" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- Stem & Pedestal -->
+              <path d="M36 48H44V57H36V48Z" fill="url(#axTrophyBody)"/>
+              <rect x="29" y="56" width="22" height="5" rx="2.5" fill="url(#axTrophyBody)"/>
+              <rect x="24" y="61" width="32" height="6" rx="3" fill="url(#axTrophyBody)"/>
+            </svg>
+          </div>
+
+          <h3 class="relative z-10 font-display text-[19px] font-bold text-white tracking-tight mt-1">
+            No tournament is available rn!
+          </h3>
+          <p class="relative z-10 mt-2 text-[13px] text-[#A99FB9] leading-relaxed max-w-[265px] mx-auto">
+            Check back later for upcoming tournaments and exciting matches.
+          </p>
+
+          <button
+            type="button"
+            id="bCompeteRefresh"
+            class="relative z-10 mt-6 inline-flex items-center justify-center gap-2.5 px-8 py-3 min-h-[46px] rounded-full bg-gradient-to-r from-[#7C3AED] via-[#8B5CF6] to-[#9333EA] hover:brightness-110 border border-[#C084FC]/35 text-white text-sm font-bold tracking-wide shadow-[0_6px_26px_rgba(124,58,237,0.55),0_0_16px_rgba(168,85,247,0.35)] active:scale-[0.97] transition cursor-pointer disabled:opacity-75"
+          >
+            <svg id="bCompeteRefreshIcon" class="w-4 h-4 ${competeRefreshing ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll('.ax-compete-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        activeCompeteStageTab = tabBtn.dataset.competeTab;
+        window.renderCompeteScreen(false);
+      });
+    });
+
+    const refreshBtn = $('bCompeteRefresh');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        window.refreshCompeteTournaments();
+      });
+    }
+    return;
+  }
+
+  let tour = list.find(t => t.id === activeCompeteTourId);
+  if (!tour) {
+    tour = list.find(t => t.status === 'live' || t.status === 'ongoing')
+      || list.find(t => t.featured)
+      || list[0];
+    activeCompeteTourId = tour.id;
+    activeCompeteStageTab = null;
+  }
+
+  if (forceRefreshExtra && competeExtraCache[tour.id]) {
+    competeExtraCache[tour.id].fetchedAt = 0;
+  }
+  fetchCompeteExtraData(tour);
+
+  const extra = competeExtraCache[tour.id] || { approvedRegs: [], leaderboards: [], matches: [] };
+  const bracketRounds = extractCompeteBracketRounds(tour, extra.matches);
+  const hasGroupData = Boolean(
+    (Array.isArray(tour.groupStage?.groups) && tour.groupStage.groups.length > 0) ||
+    (Array.isArray(tour.groups) && tour.groups.length > 0) ||
+    (Array.isArray(tour.groupStage) && tour.groupStage.length > 0) ||
+    extra.leaderboards.length > 0
+  );
+
+  if (!activeCompeteStageTab) {
+    activeCompeteStageTab = bracketRounds.length > 0 ? 'finals' : (hasGroupData ? 'groups' : 'overview');
+  }
+
+  const gameName = tour.game || 'ArenaX Esports';
+  const gameIcon = getCompeteGameIcon(gameName);
+  const registeredCount = Math.max(Number(tour.registered || 0), extra.approvedRegs.length);
+  const maxTeams = tour.maxPlayers || 32;
+  const teamType = tour.teamType || tour.mode || '';
+  const formatText = tour.format || (teamType ? `${teamType} Elimination` : 'Official Tournament Format');
+
+  // Gather participating team logos/avatars strictly from real tournament teams or approved registrations
+  const tourTeams = Array.isArray(tour.teams) ? tour.teams.map(t => ({
+    name: typeof t === 'string' ? t : (t.name || t.teamName || 'Team'),
+    avatar: typeof t === 'string' ? '' : (t.logo || t.avatar || '')
+  })) : [];
+  const participants = tourTeams.length > 0 ? tourTeams : extra.approvedRegs;
+  const shownParticipants = participants.slice(0, 5);
+  const remainingCount = Math.max(0, registeredCount - shownParticipants.length);
+
+  const statusText = tour.isComingSoon
+    ? 'Coming Soon'
+    : (tour.status === 'live' || tour.status === 'ongoing')
+      ? 'Live'
+      : (tour.status === 'ended' || tour.status === 'completed')
+        ? 'Completed'
+        : 'Upcoming';
+  const statusColor = (tour.status === 'live' || tour.status === 'ongoing')
+    ? 'text-[#A855F7]'
+    : tour.isComingSoon
+      ? 'text-[#F5B82E]'
+      : 'text-[#898397]';
+
+  let stageHtml = '';
+  if (activeCompeteStageTab === 'overview') {
+    stageHtml = renderCompeteOverview(tour, extra);
+  } else if (activeCompeteStageTab === 'groups') {
+    stageHtml = renderCompeteGroupStage(tour, extra);
+  } else {
+    stageHtml = renderCompeteFinalBracket(bracketRounds);
+  }
+
+  root.innerHTML = `
+    <div class="space-y-4">
+      <!-- UNIFIED SEAMLESS HERO: SQUARE BANNER + CONNECTED TOURNAMENT INFO BELOW BANNER + TABS -->
+      <div class="-mx-4 -mt-4 sm:mx-0 sm:-mt-6 bg-gradient-to-b from-[#171026] via-[#130E22] to-[#090812]">
+        ${renderCompeteBannerHtml(tour.name || 'Tournament Banner', Boolean(tour.isComingSoon))}
+
+        <!-- 2. DYNAMIC TOURNAMENT INFORMATION (cleanly below banner, never cluttering the banner image) -->
+        <div class="relative z-10 px-4 pt-2 pb-3.5 space-y-2.5">
+          ${list.length > 1 ? `
+            <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+              ${list.map(item => {
+                const isSel = item.id === tour.id;
+                return `
+                  <button
+                    type="button"
+                    data-compete-tour="${escCompete(item.id)}"
+                    class="compete-tour-switch px-3 py-1.5 min-h-[34px] rounded-xl text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${isSel ? 'bg-[#7C3AED] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]' : 'bg-[#171326]/90 border border-[#373047] text-[#898397] hover:text-white'}"
+                  >
+                    ${escCompete(item.name || 'Tournament')}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-[#171026]/90 border border-[#A855F7]/50 flex items-center justify-center text-white text-lg shrink-0 shadow-[0_0_16px_rgba(124,58,237,0.34)]">
+                <i class="fas ${gameIcon}"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-display text-lg font-extrabold text-white tracking-tight truncate leading-tight">${escCompete(tour.name || 'Tournament')}</h2>
+                <span class="text-[11px] font-semibold ${statusColor}">${escCompete(statusText)}</span>
+              </div>
+            </div>
+            ${!tour.isComingSoon && tour.status !== 'ended' && tour.status !== 'completed' ? `
+              <button type="button" id="bCompeteQuickJoin" class="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#7C3AED] hover:bg-[#8B5CF6] text-white text-xs font-bold shrink-0 shadow-[0_4px_16px_rgba(124,58,237,0.48)] active:scale-[0.97] transition cursor-pointer">
+                ${userRegs[tour.id]?.status === 'approved' ? 'Joined ✓' : 'Join'}
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-1.5 text-xs text-[#D4CEE0] pl-1">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fas ${gameIcon} text-[#A855F7]"></i>
+                <span class="font-medium text-white">${escCompete(gameName)}</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <i class="fas fa-users text-[#898397]"></i>
+                <span>${escCompete(`${registeredCount}/${maxTeams} Teams`)}${teamType ? ` (${escCompete(teamType)})` : ''}</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[#A99FB9]">
+              <i class="fas fa-trophy text-[#F5B82E]"></i>
+              <span class="truncate">${escCompete(formatText)}</span>
+            </div>
+          </div>
+
+          ${shownParticipants.length > 0 ? `
+            <div class="flex items-center gap-2.5 pt-0.5 pl-1">
+              <div class="flex -space-x-2">
+                ${shownParticipants.map(p => {
+                  const init = escCompete((p.name || 'T').trim().slice(0, 2).toUpperCase());
+                  if (p.avatar) {
+                    return `<img src="${escCompete(p.avatar)}" alt="${escCompete(p.name)}" class="w-8 h-8 rounded-full border-2 border-[#120D20] object-cover bg-[#171026]" onerror="this.style.display='none';" />`;
+                  }
+                  return `<div class="w-8 h-8 rounded-full border-2 border-[#120D20] bg-[#241B3B] flex items-center justify-center text-[10px] font-bold text-[#A855F7]">${init}</div>`;
+                }).join('')}
+              </div>
+              ${remainingCount > 0 ? `<span class="text-xs font-semibold text-[#898397] tabular-nums">+${remainingCount}</span>` : ''}
+            </div>
+          ` : `
+            <div class="text-[11px] font-medium text-[#898397] tabular-nums pl-1">
+              ${registeredCount > 0 ? `${registeredCount} teams registered` : 'No teams registered yet'}
+            </div>
+          `}
+        </div>
+
+        ${renderCompeteTabsHtml(activeCompeteStageTab)}
+      </div>
+
+      <!-- 4. ACTIVE STAGE CONTENT -->
+      <div>
+        ${stageHtml}
+      </div>
+    </div>
+  `;
+
+  // Wire tournament switcher chips
+  root.querySelectorAll('.compete-tour-switch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCompeteTourId = btn.dataset.competeTour;
+      activeCompeteStageTab = null;
+      window.renderCompeteScreen(false);
+    });
+  });
+
+  // Wire Overview / Group Stage / Final Stage tabs
+  root.querySelectorAll('.ax-compete-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      activeCompeteStageTab = tabBtn.dataset.competeTab;
+      window.renderCompeteScreen(false);
+    });
+  });
+
+  // Wire action buttons to existing ArenaX handlers
+  const quickJoin = $('bCompeteQuickJoin');
+  if (quickJoin) quickJoin.addEventListener('click', () => handleTourCardClick(tour));
+  const ovJoin = $('bCompeteJoin');
+  if (ovJoin) ovJoin.addEventListener('click', () => handleTourCardClick(tour));
+  const ovSlots = $('bCompeteSlots');
+  if (ovSlots) ovSlots.addEventListener('click', () => openTournamentParticipation(tour));
+  const ovResults = $('bCompeteResults');
+  if (ovResults) ovResults.addEventListener('click', () => openTournamentLeaderboard(tour));
+  const ovSoon = $('bCompeteComingSoon');
+  if (ovSoon) ovSoon.addEventListener('click', () => alert('Coming soon! This tournament is not open for registration yet.'));
+};
 
 function activeTournamentFilter() {
   const activeBtn = document.querySelector('.fb.on');
@@ -3607,6 +4721,13 @@ if ($('btnHubChat')) {
   $('btnHubChat').addEventListener('click', () => {
     closeRedReportHubDrawer();
     switchTab('Chat');
+  });
+}
+
+if ($('btnHubVoice')) {
+  $('btnHubVoice').addEventListener('click', () => {
+    closeRedReportHubDrawer();
+    switchTab('Voice');
   });
 }
 
@@ -8620,88 +9741,7 @@ function updateInboxNotificationBadge(uncollectedCount) {
   }
 }
 
-// ==========================================
-// ── ARENAX GUILDS & TEAMS SYSTEM LOGIC ──
-// ==========================================
-// ==========================================
-// ── ARENAX GUILDS & TEAMS SYSTEM LOGIC ──
-// ==========================================
-let allGuilds = [];
-let selectedGuild = null;
-let userGuild = null;
-let unsubGuilds = null;
-let unsubGuildChat = null;
-let activeGuildIdForChat = null;
-let showGuildBrowser = false;
-let currentGuildTab = 'profile'; // 'profile', 'members', 'tasks', 'team_fight', 'manage', 'crates'
-let teamsView = 'list'; // 'list', 'create', 'profile', 'rankings'
-let teamsSearchQuery = '';
-let selectedTeamData = null;
-let customTeamLogoDataUrl = '';
-
-// Expose state variables on window for global inline handlers
-window.allGuilds = allGuilds;
-window.selectedGuild = selectedGuild;
-window.userGuild = userGuild;
-window.teamsView = teamsView;
-window.currentGuildTab = currentGuildTab;
-window.selectedTeamData = selectedTeamData;
-
-window.viewTeamById = function(teamId) {
-  const list = window.allGuilds || allGuilds || [];
-  const found = list.find(g => g.id === teamId);
-  if (found) {
-    selectedTeamData = found;
-    window.selectedTeamData = found;
-    teamsView = 'profile';
-    window.teamsView = 'profile';
-    window.renderGuildSystemModalContent();
-  }
-};
-
-window.viewMyTeamProfile = function() {
-  const ug = window.userGuild || userGuild;
-  if (ug) {
-    selectedTeamData = ug;
-    window.selectedTeamData = ug;
-    teamsView = 'profile';
-    window.teamsView = 'profile';
-    window.renderGuildSystemModalContent();
-  }
-};
-
-window.closeGuildsModal = function() {
-  const modal = $('mGuildSystemModal');
-  if (modal) modal.classList.add('hidden');
-};
-
-window.setTeamsView = function(view) {
-  teamsView = view;
-  window.teamsView = view;
-  const modal = $('mGuildSystemModal');
-  if (modal && modal.classList.contains('hidden')) {
-    modal.classList.remove('hidden');
-  }
-  if (typeof window.renderGuildSystemModalContent === 'function') {
-    window.renderGuildSystemModalContent();
-  }
-};
-
-window.setTeamsTab = function(tab) {
-  currentGuildTab = tab;
-  window.currentGuildTab = tab;
-  window.renderGuildSystemModalContent();
-};
-
-window.toggleTeamsSearch = function() {
-  const el = $('teamsSearchInputContainer');
-  if (el) el.classList.toggle('hidden');
-};
-
-window.updateTeamsSearch = function(val) {
-  teamsSearchQuery = (val || '').toLowerCase().trim();
-  window.renderGuildSystemModalContent();
-};
+// Guilds & Teams state and handlers are managed authoritatively in ./js/teams.js
 
 
 // Global Window Attachments for Main Controller
